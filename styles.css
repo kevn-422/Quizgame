@@ -1,714 +1,653 @@
-/* =========================================
-   전국 고속도로 3D 하이웨이 - 네온 다크 UI
-   ========================================= */
-
 :root {
-  --bg-dark: #070b14;
-  --bg-panel: rgba(13, 20, 36, 0.88);
-  --bg-card: rgba(19, 29, 52, 0.9);
-  --bg-card-hover: rgba(28, 42, 74, 0.96);
-
-  --text-main: #f3f7ff;
-  --text-sub: #94a3b8;
-  --text-muted: #64748b;
-
-  --neon-cyan: #00f0ff;
-  --neon-blue: #3b82f6;
-  --neon-purple: #a855f7;
-  --neon-pink: #ff2a85;
-  --neon-green: #10b981;
-  --neon-amber: #f59e0b;
-  --neon-red: #ef4444;
-
-  --border-subtle: rgba(148, 163, 184, 0.18);
-  --border-neon: rgba(0, 240, 255, 0.45);
-
-  --glow-cyan: 0 0 12px rgba(0, 240, 255, 0.35), 0 0 28px rgba(0, 240, 255, 0.15);
-  --glow-pink: 0 0 12px rgba(255, 42, 133, 0.35);
-  --glow-purple: 0 0 14px rgba(168, 85, 247, 0.35);
-
-  --radius-sm: 8px;
-  --radius-md: 14px;
-  --radius-lg: 20px;
-  --radius-pill: 999px;
-
-  --transition-fast: 0.16s ease;
-  --transition-base: 0.25s ease;
+  --bg: #070b18;
+  --panel: #111a2d;
+  --panel2: #17243a;
+  --line: #34445d;
+  --cyan: #35d8ed;
+  --gold: #f7cb55;
+  --green: #18c89b;
+  --muted: #9aaac1;
 }
 
-*,
-*::before,
-*::after {
+* {
   box-sizing: border-box;
-  margin: 0;
-  padding: 0;
 }
 
-html,
+html {
+  scroll-behavior: smooth;
+}
+
 body {
-  width: 100%;
-  min-height: 100%;
-  background-color: var(--bg-dark);
-  background-image:
-    radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.12), transparent 40%),
-    radial-gradient(circle at 85% 15%, rgba(168, 85, 247, 0.14), transparent 45%),
-    radial-gradient(circle at 50% 100%, rgba(59, 130, 246, 0.12), transparent 50%),
-    linear-gradient(180deg, #070b14 0%, #0a1020 100%);
-  color: var(--text-main);
-  font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
-  line-height: 1.5;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
-}
-
-/* 스크롤바 커스텀 */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-::-webkit-scrollbar-track {
-  background: rgba(7, 11, 20, 0.7);
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgba(0, 240, 255, 0.28);
-  border-radius: var(--radius-pill);
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 240, 255, 0.5);
-}
-
-/* =========================================
-   레이아웃 & 화면 전환 제어
-   ========================================= */
-
-.app-container {
-  max-width: 1360px;
-  margin: 0 auto;
+  margin: 0;
+  background: radial-gradient(
+    ellipse at 50% 0%,
+    #26334b 0,
+    #0b1222 42%,
+    #050814 100%
+  );
+  color: #edf5ff;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   min-height: 100vh;
-  padding: 16px 20px 32px;
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  position: relative;
-  z-index: 1;
 }
 
-/* 기본값: 노선 선택 화면 우선 표시, 주행/차량 화면은 활성 시 표시 */
-.screen {
-  display: none;
-  flex-direction: column;
-  gap: 18px;
-  animation: fadeInUp 0.28s ease;
+button {
+  font: inherit;
+  cursor: pointer;
+  color: inherit;
+  border: 1px solid #43536b;
+  background: linear-gradient(180deg, #26364d, #152238);
+  border-radius: 11px;
+  padding: 9px 13px;
+  font-weight: 750;
+  transition: 0.18s;
 }
 
-.screen.active,
-#route-screen:not(.hidden) {
-  display: flex;
-}
-
-.hidden {
-  display: none !important;
-}
-
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* =========================================
-   상단 상태바 (코인 · 돈 · 연료 · 하트)
-   ========================================= */
-
-.top-hud {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 18px;
-  background: var(--bg-panel);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
-}
-
-.brand-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 1.15rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
-  color: var(--text-main);
-  text-shadow: 0 0 14px rgba(0, 240, 255, 0.45);
-}
-
-.brand-badge {
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 3px 9px;
-  border-radius: var(--radius-pill);
-  color: var(--neon-cyan);
-  background: rgba(0, 240, 255, 0.12);
-  border: 1px solid rgba(0, 240, 255, 0.4);
-}
-
-.status-bar,
-.hud-stats {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px;
-}
-
-.stat-item,
-.status-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 7px 13px;
-  border-radius: var(--radius-pill);
-  background: rgba(9, 15, 28, 0.85);
-  border: 1px solid var(--border-subtle);
-  font-size: 0.9rem;
-  font-weight: 700;
-  transition: var(--transition-fast);
-}
-
-.stat-item:hover,
-.status-chip:hover {
-  border-color: var(--border-neon);
+button:hover {
+  filter: brightness(1.22);
   transform: translateY(-1px);
+  border-color: var(--cyan);
 }
 
-.stat-coin,
-[data-stat="coin"] {
-  color: #fde047;
-  box-shadow: inset 0 0 10px rgba(250, 204, 21, 0.12);
+button:active {
+  transform: translateY(1px);
 }
 
-.stat-money,
-[data-stat="money"] {
-  color: #4ade80;
-  box-shadow: inset 0 0 10px rgba(74, 222, 128, 0.12);
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  margin: 8px auto 12px;
+  width: calc(100% - 16px);
+  padding: 12px 16px;
+  background: #111a2bef;
+  border: 1px solid #3c4b61;
+  border-radius: 17px;
+  box-shadow: 0 8px 30px #0008;
+  backdrop-filter: blur(12px);
 }
 
-.stat-fuel,
-[data-stat="fuel"] {
-  color: var(--neon-cyan);
-  box-shadow: inset 0 0 10px rgba(0, 240, 255, 0.12);
-}
-
-.stat-heart,
-[data-stat="heart"] {
-  color: #ff5c9d;
-  box-shadow: inset 0 0 10px rgba(255, 42, 133, 0.14);
-}
-
-.stat-value {
-  font-variant-numeric: tabular-nums;
-}
-
-/* =========================================
-   상단/하단 메뉴 바 (AI 대결 · 시즌 · 3D 모드 · 차고 · 도감 · 튜닝)
-   ========================================= */
-
-.menu-nav,
-.nav-bar,
-.mode-menu {
+.toprow {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: 10px;
-}
-
-.nav-btn,
-.menu-btn,
-.mode-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  padding: 10px 16px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--border-subtle);
-  background: var(--bg-card);
-  color: var(--text-main);
-  font-size: 0.92rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: var(--transition-base);
-}
-
-.nav-btn:hover,
-.menu-btn:hover,
-.mode-btn:hover {
-  background: var(--bg-card-hover);
-  border-color: var(--neon-cyan);
-  box-shadow: var(--glow-cyan);
-  transform: translateY(-2px);
-}
-
-.nav-btn.active,
-.menu-btn.active,
-.mode-btn.active,
-.nav-btn[aria-pressed="true"] {
-  background: linear-gradient(135deg, rgba(0, 240, 255, 0.22), rgba(168, 85, 247, 0.22));
-  border-color: var(--neon-cyan);
-  color: #ffffff;
-  box-shadow: var(--glow-cyan);
-}
-
-/* AI 대결 / 시즌 / 3D 모드 강조 */
-.btn-ai {
-  border-color: rgba(255, 42, 133, 0.45);
-}
-.btn-ai:hover,
-.btn-ai.active {
-  border-color: var(--neon-pink);
-  box-shadow: var(--glow-pink);
-}
-
-.btn-season {
-  border-color: rgba(168, 85, 247, 0.45);
-}
-.btn-season:hover,
-.btn-season.active {
-  border-color: var(--neon-purple);
-  box-shadow: var(--glow-purple);
-}
-
-.btn-3d {
-  border-color: rgba(0, 240, 255, 0.5);
-}
-
-/* =========================================
-   메인 그리드 & 섹션 패널
-   ========================================= */
-
-.main-grid {
-  display: grid;
-  grid-template-columns: 1.55fr 1fr;
-  gap: 18px;
-  align-items: start;
-}
-
-@media (max-width: 1024px) {
-  .main-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-.panel,
-.card-panel {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-lg);
-  padding: 20px;
-  backdrop-filter: blur(14px);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
-}
-
-.panel-header {
-  display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border-subtle);
 }
 
-.panel-title {
-  font-size: 1.15rem;
+.route-pill {
+  background: linear-gradient(90deg, #1766d9, #08a8c2);
+  border: 0;
+  border-radius: 30px;
+  padding: 8px 15px;
+}
+
+.stats,
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.stat {
+  padding: 7px 11px;
+  border-radius: 10px;
+  background: #0c1425;
+  border: 1px solid #35445b;
+  font-size: 13px;
   font-weight: 800;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--text-main);
 }
 
-.panel-subtitle {
-  font-size: 0.85rem;
-  color: var(--text-sub);
+.money {
+  color: #51e5b4;
+  border-color: #238c75;
 }
 
-/* =========================================
-   전국 고속도로 노선 목록 & 정방향/역방향 전환
-   ========================================= */
-
-.route-list,
-.highway-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 12px;
-  max-height: 460px;
-  overflow-y: auto;
-  padding-right: 4px;
+.coin {
+  color: var(--gold);
 }
 
-.route-card,
-.highway-item {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 14px 16px;
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  cursor: pointer;
-  text-align: left;
-  color: var(--text-main);
-  transition: var(--transition-base);
-  position: relative;
+.hearts {
+  color: #ff555d;
+  font-size: 19px;
+  letter-spacing: 2px;
+}
+
+.fuel {
+  min-width: 110px;
+}
+
+.fuelbar {
+  height: 7px;
+  background: #29364a;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.fuelbar span {
+  display: block;
+  height: 100%;
+  width: 98%;
+  background: linear-gradient(90deg, #0ed69e, #70e8b7);
+}
+
+.timer {
+  font-weight: 900;
+  color: #ffe28b;
+  font-size: 17px;
+}
+
+.progress {
+  height: 7px;
+  background: #25344a;
+  border-radius: 20px;
+  margin-top: 12px;
   overflow: hidden;
 }
 
-.route-card::before,
-.highway-item::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(120deg, transparent, rgba(0, 240, 255, 0.08), transparent);
-  opacity: 0;
-  transition: var(--transition-base);
+.progress span {
+  display: block;
+  width: 36%;
+  height: 100%;
+  background: linear-gradient(90deg, #14c9d9, #1ee3a5);
+  border-radius: 20px;
 }
 
-.route-card:hover,
-.highway-item:hover {
-  border-color: var(--neon-cyan);
-  background: var(--bg-card-hover);
-  transform: translateY(-2px);
-  box-shadow: var(--glow-cyan);
+main {
+  width: min(1800px, calc(100% - 18px));
+  margin: 0 auto 40px;
 }
 
-.route-card:hover::before,
-.highway-item:hover::before {
-  opacity: 1;
+.hero {
+  border: 1px solid #40536a;
+  border-radius: 20px;
+  padding: 24px;
+  background: radial-gradient(
+    ellipse at 20% 0%,
+    #33465b 0,
+    #17283a 36%,
+    #0b1325 75%
+  );
+  box-shadow: 0 16px 45px #0008;
+  overflow: hidden;
 }
 
-.route-card.selected,
-.route-card.active,
-.highway-item.selected,
-.highway-item.active {
-  border-color: var(--neon-cyan);
-  background: linear-gradient(145deg, rgba(0, 240, 255, 0.16), rgba(19, 29, 52, 0.96));
-  box-shadow: var(--glow-cyan);
+.herohead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #39465b;
+  padding-bottom: 18px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.brandicon {
+  font-size: 28px;
+  background: #293d50;
+  border: 1px solid #b79d4c;
+  border-radius: 16px;
+  padding: 12px;
+}
+
+.eyebrow {
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--gold);
+  font-weight: 900;
+}
+
+.brand h1 {
+  font-size: clamp(21px, 3vw, 30px);
+  margin: 2px 0;
+  color: #ffe99a;
+}
+
+.brand p {
+  margin: 0;
+  color: #b5c4d5;
+  font-size: 12px;
+}
+
+.quick {
+  display: flex;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.quick button {
+  font-size: 12px;
+  padding: 10px 12px;
+}
+
+.q-green {
+  background: linear-gradient(90deg, #087b68, #0dbd91);
+}
+
+.q-gold {
+  background: linear-gradient(90deg, #f2b928, #ffdb49);
+  color: #182032;
+}
+
+.q-pink {
+  background: linear-gradient(90deg, #bd32b4, #f25b7a);
+}
+
+.q-orange {
+  background: linear-gradient(90deg, #d66a10, #f0a12a);
+}
+
+.q-blue {
+  background: linear-gradient(90deg, #145cba, #0aa4bd);
+}
+
+.sectionline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 22px 0 12px;
+  color: #b4c5d8;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.direction button {
+  font-size: 12px;
+  padding: 7px 10px;
+}
+
+.direction button.active {
+  background: linear-gradient(90deg, #1267c7, #0aa9ba);
+  border-color: #5be5f0;
+}
+
+.route-list {
+  display: grid;
+  gap: 10px;
+}
+
+.route-card {
+  width: 100%;
+  text-align: left;
+  padding: 13px 15px;
+  border-radius: 15px;
+  background: linear-gradient(
+    110deg,
+    #1a2b40,
+    #18263a 55%,
+    #20384a
+  );
+  border: 1px solid #40556e;
+  display: block;
+}
+
+.route-card.selected {
+  border: 2px solid #42d9e8;
+  box-shadow: 0 0 0 2px #2bc7e333, 0 0 22px #23cde344;
+  background: linear-gradient(
+    110deg,
+    #173a4b,
+    #1a2c43 65%,
+    #1b3c49
+  );
+}
+
+.route-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .route-name {
-  font-size: 1rem;
-  font-weight: 800;
-  color: #ffffff;
-}
-
-.route-meta,
-.route-endpoints {
-  font-size: 0.82rem;
-  color: var(--text-sub);
-}
-
-.route-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 2px;
+  font-size: 16px;
+  font-weight: 900;
+  margin-right: 3px;
 }
 
 .tag {
-  font-size: 0.72rem;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: var(--radius-pill);
-  background: rgba(59, 130, 246, 0.18);
-  color: #93c5fd;
-  border: 1px solid rgba(59, 130, 246, 0.35);
+  font-size: 10px;
+  padding: 4px 7px;
+  border-radius: 20px;
+  background: #30465a;
+  color: #c9e8f3;
+  border: 1px solid #4d7484;
 }
 
-.tag.neon {
-  background: rgba(0, 240, 255, 0.14);
-  color: var(--neon-cyan);
-  border-color: rgba(0, 240, 255, 0.4);
+.tag.green {
+  color: #8ef2d4;
+  border-color: #268c75;
 }
 
-/* 정방향 / 역방향 전환 컨트롤 */
-.direction-box,
-.direction-toggle-wrap {
+.tag.gold {
+  color: #ffdf81;
+  border-color: #a47c29;
+}
+
+.tag.blue {
+  color: #a8dcff;
+  border-color: #347ca9;
+}
+
+.tag.pink {
+  color: #ffc2db;
+  border-color: #a64f7b;
+}
+
+.route-distance {
+  color: #c7d5e5;
+  font-size: 11px;
+}
+
+.check {
+  margin-left: auto;
+  color: #4ce9e1;
+  font-size: 19px;
+}
+
+.stops {
+  margin-top: 9px;
+  color: #aebfd1;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.stops b {
+  color: #39d7ec;
+}
+
+.stops em {
+  font-style: normal;
+  color: #f6c950;
+  margin: 0 3px;
+}
+
+.lower {
+  margin-top: 18px;
+}
+
+.selection-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.boxpanel {
+  background: linear-gradient(140deg, #121d31, #0e1729);
+  border: 1px solid #34465f;
+  border-radius: 15px;
+  padding: 16px;
+}
+
+.boxpanel h3 {
+  margin: 0 0 12px;
+  color: #f4d36c;
+  font-size: 14px;
+}
+
+.car-info {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.car-icon {
+  font-size: 32px;
+  background: #26384d;
+  padding: 13px;
+  border-radius: 13px;
+}
+
+.car-info strong {
+  display: block;
+  font-size: 16px;
+}
+
+.car-info small {
+  color: #9ed9e5;
+}
+
+.car-info p {
+  margin: 4px 0 0;
+  color: #f4d36c;
+  font-size: 12px;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 7px;
+  font-size: 12px;
+  color: #c3d0e0;
+}
+
+.key {
+  display: inline-block;
+  background: #26384c;
+  border: 1px solid #455d76;
+  border-radius: 5px;
+  padding: 2px 6px;
+  color: #8ce5e6;
+  font-weight: 900;
+  margin-right: 5px;
+}
+
+.mission {
+  margin-top: 13px;
+  border: 1px solid #7b6433;
+  background: linear-gradient(90deg, #17243a, #1a2133);
+  border-radius: 14px;
+  padding: 14px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  margin-top: 14px;
-  border-radius: var(--radius-md);
-  background: rgba(9, 15, 28, 0.8);
-  border: 1px solid var(--border-subtle);
-}
-
-.direction-label {
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: var(--text-sub);
-}
-
-.direction-label strong,
-.current-direction {
-  color: var(--neon-cyan);
-}
-
-.direction-btn,
-#toggle-direction-btn {
-  padding: 8px 14px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--neon-cyan);
-  background: rgba(0, 240, 255, 0.14);
-  color: var(--neon-cyan);
-  font-size: 0.85rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: var(--transition-fast);
-}
-
-.direction-btn:hover,
-#toggle-direction-btn:hover {
-  background: rgba(0, 240, 255, 0.26);
-  box-shadow: var(--glow-cyan);
-}
-
-/* =========================================
-   차량 선택 & 주행 시작
-   ========================================= */
-
-.car-grid,
-.vehicle-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 12px;
-  margin-bottom: 16px;
-}
-
-.car-card,
-.vehicle-card {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 14px;
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-main);
-  cursor: pointer;
-  text-align: left;
-  transition: var(--transition-base);
-}
-
-.car-card:hover,
-.vehicle-card:hover {
-  border-color: var(--neon-purple);
-  background: var(--bg-card-hover);
-  transform: translateY(-2px);
-}
-
-.car-card.selected,
-.car-card.active,
-.vehicle-card.selected,
-.vehicle-card.active {
-  border-color: var(--neon-cyan);
-  background: linear-gradient(150deg, rgba(0, 240, 255, 0.18), rgba(168, 85, 247, 0.16));
-  box-shadow: var(--glow-cyan);
-}
-
-.car-name {
-  font-size: 0.95rem;
-  font-weight: 800;
-}
-
-.car-spec {
-  font-size: 0.78rem;
-  color: var(--text-sub);
-}
-
-.start-drive-btn,
-#start-btn,
-.btn-primary-neon {
-  width: 100%;
-  padding: 14px 20px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--neon-cyan);
-  background: linear-gradient(90deg, #00c6ff 0%, #0072ff 45%, #a855f7 100%);
-  color: #ffffff;
-  font-size: 1.05rem;
-  font-weight: 800;
-  letter-spacing: 0.02em;
-  cursor: pointer;
-  box-shadow: 0 6px 24px rgba(0, 198, 255, 0.35);
-  transition: var(--transition-base);
-}
-
-.start-drive-btn:hover,
-#start-btn:hover,
-.btn-primary-neon:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 30px rgba(0, 240, 255, 0.55);
-  filter: brightness(1.08);
-}
-
-.start-drive-btn:active,
-#start-btn:active {
-  transform: translateY(0);
-}
-
-/* =========================================
-   일일 미션 보상 패널
-   ========================================= */
-
-.mission-list {
-  display: flex;
-  flex-direction: column;
   gap: 10px;
 }
 
-.mission-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  border-radius: var(--radius-md);
-  background: var(--bg-card);
-  border: 1px solid var(--border-subtle);
+.mission strong {
+  color: #f8d76e;
 }
 
-.mission-info {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
+.mission p {
+  margin: 4px 0 0;
+  color: #b4c5d8;
+  font-size: 12px;
 }
 
-.mission-title {
-  font-size: 0.92rem;
-  font-weight: 700;
-}
-
-.mission-reward {
-  font-size: 0.8rem;
-  color: var(--neon-amber);
-  font-weight: 700;
-}
-
-.mission-progress-bar {
-  width: 100%;
-  height: 6px;
-  margin-top: 6px;
-  border-radius: var(--radius-pill);
-  background: rgba(148, 163, 184, 0.16);
-  overflow: hidden;
-}
-
-.mission-progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--neon-cyan), var(--neon-green));
-  border-radius: var(--radius-pill);
-  transition: width 0.3s ease;
-}
-
-.claim-btn,
-.reward-btn {
-  padding: 8px 14px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--neon-green);
-  background: rgba(16, 185, 129, 0.16);
-  color: #6ee7b7;
-  font-size: 0.84rem;
-  font-weight: 700;
-  cursor: pointer;
+.claim {
+  border-color: #9d7b2f;
+  color: #ffe28a;
+  background: #302a1d;
   white-space: nowrap;
-  transition: var(--transition-fast);
 }
 
-.claim-btn:hover:not(:disabled),
-.reward-btn:hover:not(:disabled) {
-  background: rgba(16, 185, 129, 0.3);
-  box-shadow: 0 0 14px rgba(16, 185, 129, 0.4);
+.start-wrap {
+  text-align: center;
+  margin: 22px 0 6px;
 }
 
-.claim-btn:disabled,
-.reward-btn:disabled,
-.claim-btn.claimed {
-  opacity: 0.45;
-  cursor: not-allowed;
-  border-color: var(--border-subtle);
-  color: var(--text-muted);
-  background: rgba(148, 163, 184, 0.1);
-}
-
-/* =========================================
-   주행 캔버스 & 서브 메뉴(차고/도감/튜닝/시즌/AI) 패널
-   ========================================= */
-
-.game-stage,
-.canvas-wrapper {
-  position: relative;
+.start {
   width: 100%;
-  min-height: 440px;
-  border-radius: var(--radius-lg);
-  overflow: hidden;
-  border: 1px solid var(--border-neon);
-  background: #050811;
-  box-shadow: var(--glow-cyan);
+  padding: 16px;
+  background: linear-gradient(90deg, #2864ed, #079cc3, #08a078);
+  border: 0;
+  border-radius: 14px;
+  font-size: 18px;
+  font-weight: 950;
+  box-shadow: 0 10px 28px #087dbb55;
 }
 
-canvas,
-#game-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 440px;
+.hint {
+  font-size: 12px;
+  color: #9bb0c8;
+  margin-top: 12px;
 }
 
-.sub-panel,
-.modal-box {
-  background: var(--bg-panel);
-  border: 1px solid var(--border-neon);
-  border-radius: var(--radius-lg);
+.below {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 14px auto;
+  max-width: 1050px;
+}
+
+.event {
+  background: #18253a;
+  border: 1px solid #36536a;
+  border-radius: 14px;
+  padding: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.event p {
+  margin: 4px 0 0;
+  color: #9eb5cc;
+  font-size: 12px;
+}
+
+.event b {
+  color: #ffd45c;
+}
+
+.modal-bg {
+  position: fixed;
+  inset: 0;
+  background: #020611c9;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 30;
+  padding: 16px;
+}
+
+.modal-bg.show {
+  display: flex;
+}
+
+.modal {
+  width: min(560px, 100%);
+  background: #111d31;
+  border: 1px solid #4a657d;
+  border-radius: 18px;
   padding: 20px;
-  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 20px 80px #000b;
 }
 
-/* =========================================
-   반응형 모바일 대응
-   ========================================= */
+.modalhead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
 
-@media (max-width: 640px) {
-  .app-container {
-    padding: 12px 12px 24px;
-  }
+.modal h2 {
+  margin: 0;
+  color: #ffe18a;
+}
 
-  .panel {
-    padding: 15px;
-  }
+.modal p {
+  color: #c0cee0;
+  line-height: 1.65;
+}
 
-  .route-list,
-  .highway-list {
+.modal-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 15px;
+}
+
+.close {
+  background: #482c39;
+}
+
+.toast {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(30px);
+  opacity: 0;
+  pointer-events: none;
+  background: #10283a;
+  border: 1px solid #3ed4dc;
+  color: #eaffff;
+  padding: 12px 18px;
+  border-radius: 12px;
+  z-index: 50;
+  transition: 0.25s;
+  box-shadow: 0 8px 30px #0008;
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 800px) {
+  .selection-grid,
+  .below {
     grid-template-columns: 1fr;
   }
 
-  .nav-btn,
-  .menu-btn {
-    flex: 1 1 calc(50% - 6px);
-    padding: 9px 12px;
-    font-size: 0.85rem;
+  .hero {
+    padding: 15px;
+  }
+
+  .topbar {
+    padding: 10px;
+  }
+
+  .route-card {
+    padding: 12px;
+  }
+
+  .keys {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .brand p {
+    max-width: 95vw;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats {
+    width: 100%;
+  }
+
+  .stat {
+    font-size: 11px;
+  }
+
+  .quick button {
+    font-size: 11px;
+    padding: 8px;
+  }
+
+  .route-name {
+    font-size: 14px;
+  }
+
+  .stops {
+    font-size: 11px;
+  }
+
+  .mission {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .start {
+    font-size: 15px;
   }
 }
