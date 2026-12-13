@@ -621,4 +621,28 @@ body.mode-2d #gameCanvas { opacity: 1 !important; pointer-events: auto !importan
   padding: 14px 16px;
   font-family: sans-serif;
   box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
+  
+/* 시작 화면 배경 및 선명도 복구 */
+#startOverlay {
+    background: rgba(2, 6, 23, 0.22) !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
 }
+
+/* 노선 선택 UI는 선명하게 유지 */
+#startOverlay > div {
+    opacity: 1;
+}
+
+/* 게임 배경 선명도 유지 */
+#canvasContainer {
+    background-color: #020617;
+}
+
+#threeCanvas,
+#gameCanvas {
+    filter: none !important;
+}
+
+}
+
