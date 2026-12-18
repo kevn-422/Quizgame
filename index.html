@@ -1193,7 +1193,7 @@ body.mode-2d #gameCanvas { opacity: 1 !important; pointer-events: auto !importan
             <i class="fa-solid fa-screwdriver-wrench"></i> 튜닝
           </button>
           <button id="openLicenseBtn" class="cursor-pointer px-3 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:brightness-110 text-white font-black text-xs rounded-xl shadow-lg transition transform active:scale-95 flex items-center gap-1.5">
-            <i class="fa-solid fa-id-card"></i> 운전면허시험(필기·도로주행)
+            <i class="fa-solid fa-id-card"></i> 면허시험(6종)
           </button>
         </div>
       </div>
@@ -1375,12 +1375,12 @@ body.mode-2d #gameCanvas { opacity: 1 !important; pointer-events: auto !importan
     <!-- OVERLAY: DRIVING LICENSE EXAM -->
     <div id="licenseModal" class="hidden absolute inset-0 bg-slate-950/95 backdrop-blur-md flex flex-col p-4 md:p-6 z-50 pointer-events-auto overflow-y-auto">
       <div class="flex justify-between items-center border-b border-emerald-500/40 pb-3">
-        <div><h2 class="text-xl font-black text-white">🪪 종합 운전면허 시험장</h2><p class="text-xs text-slate-400 mt-1">기본 차량과 일반 승용차는 시험 없이 운전할 수 있으며, 그 외 차량은 해당 면허의 필기시험과 도로주행시험에서 각각 80점 이상을 받아야 합니다.</p></div>
+        <div><h2 class="text-xl font-black text-white">🪪 종류별 운전면허 시험장 (6종)</h2><p class="text-xs text-slate-400 mt-1">소형 · 보통 · 영업용 택시 · 대형 화물트럭 · 대형 버스 · 특수 슈퍼카 면허를 자유롭게 취득하고 차종별 수익 보너스를 받으세요!</p></div>
         <button id="closeLicenseBtn" class="text-slate-400 hover:text-white text-2xl px-2" aria-label="면허 시험 닫기"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 my-3" id="licenseLevels"></div>
       <div id="licenseExamArea" class="rounded-2xl border border-slate-700 bg-slate-900/80 p-4 min-h-[200px]">
-        <div class="text-center text-slate-300 py-7">차량 종류에 맞는 면허를 선택하세요. 필기시험 10문항과 실제 조작 도로주행을 모두 통과해야 합니다.</div>
+        <div class="text-center text-slate-300 py-7">원하는 면허 종류(소형 / 보통 / 택시 / 대형 / 버스 / 특수)를 선택하고 시험 응시하기를 눌러 주세요.</div>
       </div>
       <button id="licenseDoneBtn" class="mt-auto pt-3 w-full py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl">확인 및 돌아가기</button>
     </div>
@@ -2841,7 +2841,7 @@ const audio = new SoundEffects();
 /**
  * ============================================================================
  * js/legacy-game.js
- * 기존 2D 고속도로 엔진 · 차고/도감/튜닝/면허시험/시즌/시내버스
+ * 기존 2D 고속도로 엔진 · 차고/도감/튜닝/시즌/시내버스
  * + window.HighwayBridge 퍼사드 + 2D/3D 뷰 모드 전환 컨트롤러
  *
  * 적용된 클린코드 & 디자인 패턴:
@@ -3268,15 +3268,10 @@ function renderGarageGrid() {
   grid.innerHTML = displayCars.map((car) => {
     const owned = unlockedCars.includes(car.id) || Number(car.price || 0) === 0;
     const isEquipped = equippedCarId === car.id;
-    const licCheck = window.HighwayLicenseBonus?.canDriveCar?.(car) || { ok: true, required: null };
-    const canDrive = licCheck.ok;
-    const reqLic = licCheck.required;
     const btnHtml = isEquipped
       ? '<button type="button" disabled class="w-full py-1.5 rounded-lg bg-slate-800 text-amber-300 font-black text-xs">현재 탑승 중</button>'
       : owned
-        ? (canDrive
-            ? `<button type="button" data-garage-equip="${car.id}" class="w-full py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs cursor-pointer">장착하기</button>`
-            : `<button type="button" data-garage-lic="${car.id}" class="w-full py-1.5 rounded-lg bg-rose-900/75 border border-rose-400/50 text-rose-100 font-black text-[11px] cursor-pointer">🪪 ${reqLic.name} 필요</button>`)
+        ? `<button type="button" data-garage-equip="${car.id}" class="w-full py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-black text-xs cursor-pointer">장착하기</button>`
         : `<button type="button" data-garage-buy="${car.id}" class="w-full py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs cursor-pointer">🪙 ${Number(car.price || 0).toLocaleString()} 코인 구매</button>`;
     return `
       <div class="rounded-xl border p-3 flex flex-col gap-2 ${isEquipped ? 'border-amber-400 bg-amber-950/20' : owned ? 'border-emerald-500/40 bg-slate-900/90' : 'border-slate-800 bg-slate-900/60'}">
@@ -3299,25 +3294,11 @@ function renderGarageGrid() {
     btn.addEventListener('click', () => {
       const id = btn.getAttribute('data-garage-equip');
       const car = CAR_DATABASE.find((c) => c.id === id);
-      const licCheck = window.HighwayLicenseBonus?.canDriveCar?.(car) || { ok: true };
-      if (!licCheck.ok) { alert(`🪪 [${car?.name}] 운전에는 [${licCheck.required?.name}] 면허증이 필요합니다!`); return; }
       equippedCarId = id;
       saveUserData();
       window.__THREE_HIGHWAY_3D__?.onCarChanged?.();
       renderGarageGrid();
       window.HighwayEconomyBridge?.showToast?.(`🚘 [${car?.name}] 장착 완료!`, 2000);
-    });
-  });
-  grid.querySelectorAll('[data-garage-lic]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const id = btn.getAttribute('data-garage-lic');
-      const car = CAR_DATABASE.find((c) => c.id === id);
-      const req = window.HighwayLicenseBonus?.getRequiredLicenseForCar?.(car);
-      if (confirm(`🪪 [${car?.name}] 차량 운전에는 [${req?.name}]이 필요합니다.\n면허시험장으로 이동할까요?`)) {
-        document.getElementById('garageModal')?.classList.add('hidden');
-        document.getElementById('garageModal')?.classList.remove('flex');
-        window.HighwayLicenseBonus?.openLicenseModal?.();
-      }
     });
   });
   grid.querySelectorAll('[data-garage-buy]').forEach((btn) => {
@@ -3332,12 +3313,11 @@ function renderGarageGrid() {
       }
       totalCoins -= cost;
       if (!unlockedCars.includes(id)) unlockedCars.push(id);
-      const licCheck = window.HighwayLicenseBonus?.canDriveCar?.(car) || { ok: true };
-      if (licCheck.ok) equippedCarId = id;
+      equippedCarId = id;
       saveUserData();
       window.__THREE_HIGHWAY_3D__?.onCarChanged?.();
       renderGarageGrid();
-      alert(licCheck.ok ? `🎉 [${car.name}] 구매 및 장착 완료!` : `🎉 [${car.name}] 구매 완료!\n🪪 운전하려면 [${licCheck.required?.name}]을 취득해 주세요.`);
+      alert(`🎉 [${car.name}] 구매 및 장착 완료!`);
     });
   });
 }
@@ -3572,12 +3552,6 @@ function startGame() {
   }
   if (document.activeElement && typeof document.activeElement.blur === 'function') {
     document.activeElement.blur();
-  }
-  const equippedCheck = getEquippedCar();
-  const licCheck = window.HighwayLicenseBonus?.canDriveCar?.(equippedCheck);
-  if (licCheck && !licCheck.ok) {
-    alert(`🪪 [${equippedCheck.name}] 차량을 운전하려면 [${licCheck.required.name}] 면허증이 필요합니다!\n메뉴의 '운전면허시험(필기·도로주행)'에서 해당 자격증을 취득하거나 다른 일반 차량을 선택해 주세요.`);
-    return;
   }
   if (fuelLevel <= 0) {
     alert('연료 또는 배터리가 없습니다! 보유한 충전 팩이 있다면 F 키로 충전해 주세요.');
@@ -3935,7 +3909,7 @@ function render() {
 window.render = render;
 
 // ----------------------------------------------------------------------------
-// 6. 시즌 챔피언십 · 시내버스 · 튜닝 · 면허시험 · 게임오버/완주 평가
+// 6. 시즌 챔피언십 · 시내버스 · 튜닝 · 게임오버/완주 평가
 // ----------------------------------------------------------------------------
 const SEASON_STORAGE_KEY = 'highway_season_championship_v1';
 const SEASON_REWARDS = [
@@ -4172,137 +4146,228 @@ function triggerVictory() {
   victoryOverlay.classList.remove('hidden');
 }
 
-// 튜닝 & 종합 운전면허 시험장 (필기 10문항 + 인터랙티브 도로주행)
+// 운전면허·도로주행 시험 시스템 제거됨
+
 (() => {
-  const LICENSE_STORAGE_KEY = 'highway_driving_license_v3';
-  const PASS_SCORE = 80;
+  const LICENSE_STORAGE_KEY = 'highway_driving_license_v2';
   const LICENSE_TYPES = [
-    { id:'small', icon:'🛵', badge:'2종 소형', name:'소형·오토바이 면허', targetStyles:['motorcycle','scooter','ev'], bonusPct:10, rewardCoins:150, rewardKRW:50000, perkText:'소형차·오토바이·전기차 운전 자격' },
-    { id:'normal', icon:'🚗', badge:'1종 보통', name:'승용·SUV 면허', targetStyles:['suv','luxury_suv','coupe','luxury_sedan'], bonusPct:12, rewardCoins:250, rewardKRW:100000, perkText:'승용차·SUV·쿠페 운전 자격' },
-    { id:'taxi', icon:'🚕', badge:'영업용', name:'택시 운전자격', targetStyles:['taxi'], bonusPct:20, rewardCoins:350, rewardKRW:180000, perkText:'택시 운전 자격' },
-    { id:'large', icon:'🚚', badge:'1종 대형', name:'대형 화물 면허', targetStyles:['truck'], bonusPct:20, rewardCoins:450, rewardKRW:250000, perkText:'대형 화물차 운전 자격' },
-    { id:'bus', icon:'🚌', badge:'버스', name:'대형 버스 면허', targetStyles:['bus','wide_bus'], bonusPct:20, rewardCoins:500, rewardKRW:300000, perkText:'대형 버스 운전 자격' },
-    { id:'special', icon:'🏎️', badge:'특수', name:'고성능·특수차 면허', targetStyles:['supercar','hypercar','roadster','limousine','police'], bonusPct:12, rewardCoins:700, rewardKRW:500000, perkText:'고성능·특수 차량 운전 자격' }
+    {
+      id: 'small',
+      icon: '🛵',
+      badge: '2종 소형',
+      name: '소형 · 경차 면허',
+      targetStyles: ['sedan', 'ev'],
+      bonusPct: 10,
+      rewardCoins: 150,
+      rewardKRW: 50000,
+      perkText: '세단·전기차 주행 수익 +10%',
+      questions: [
+        { q: '[소형] 고속도로에서 차량을 가속하는 기본 키는?', a: ['↑ 또는 W', '↓ 또는 S', 'N'], correct: 0 },
+        { q: '[소형] 주행 중 좌측 노란색 실선(중앙선)을 넘어가면?', a: ['보너스 지급', '도로교통법 침범 과태료/범칙금 부과', '아무 일도 없음'], correct: 1 },
+        { q: '[소형] 3D 차 내부 콕핏으로 시점을 전환하는 키는?', a: ['V', 'Z', 'M'], correct: 0 }
+      ]
+    },
+    {
+      id: 'normal',
+      icon: '🚗',
+      badge: '1종 보통',
+      name: '보통 (승용·SUV) 면허',
+      targetStyles: ['suv', 'luxury_suv', 'coupe', 'luxury_sedan'],
+      bonusPct: 12,
+      rewardCoins: 250,
+      rewardKRW: 100000,
+      perkText: 'SUV·쿠페·럭셔리 세단 수익 +12%',
+      questions: [
+        { q: '[1종 보통] 무인 CCTV 속도위반 적발 시 부과되는 과태료는?', a: ['20,000원', '무료', '100만원'], correct: 0 },
+        { q: '[1종 보통] 도로 옆 주유소에서 연료/배터리를 충전하는 키는?', a: ['E', 'Q', 'P'], correct: 0 },
+        { q: '[1종 보통] 아파트 단지 바로 옆 구간에 설치되는 안전 시설은?', a: ['소음방지벽 (제한 80km/h)', '해상대교', '활주로'], correct: 0 }
+      ]
+    },
+    {
+      id: 'taxi',
+      icon: '🚕',
+      badge: '영업용',
+      name: '택시 운전자격 시험',
+      targetStyles: ['taxi'],
+      bonusPct: 20,
+      rewardCoins: 350,
+      rewardKRW: 180000,
+      perkText: '택시 주행 수익 +20%',
+      questions: [
+        { q: '[택시 자격] 승객 안전을 위해 경찰 순찰차 단속을 피하는 최선의 방법은?', a: ['제한속도 및 황색실선 준수', '무조건 부스터 사용', '중앙선 주행'], correct: 0 },
+        { q: '[택시 자격] 경찰 순찰차 현장 속도위반 단속 시 범칙금은?', a: ['9,000원', '30만원', '면제'], correct: 0 },
+        { q: '[택시 자격] 야간·노을 등 시간대 변경 단축키는?', a: ['T', 'X', 'B'], correct: 0 }
+      ]
+    },
+    {
+      id: 'large',
+      icon: '🚚',
+      badge: '1종 대형',
+      name: '대형 화물트럭 면허',
+      targetStyles: ['truck'],
+      bonusPct: 20,
+      rewardCoins: 450,
+      rewardKRW: 250000,
+      perkText: '화물트럭 주행 수익 +20%',
+      questions: [
+        { q: '[1종 대형] 차체가 길고 무거운 대형 화물트럭 운전 시 가장 중요한 수칙은?', a: ['충분한 차간거리와 사전 감속', '급차선 변경', '갓길 고속 질주'], correct: 0 },
+        { q: '[1종 대형] 무인 CCTV 황색실선(중앙선) 침범 시 과태료는?', a: ['70,000원', '5,000원', '1,000원'], correct: 0 },
+        { q: '[1종 대형] 전방 도로 공사 구간 진입 시 제한속도는?', a: ['60 km/h', '180 km/h', '제한 없음'], correct: 0 }
+      ]
+    },
+    {
+      id: 'bus',
+      icon: '🚌',
+      badge: '버스 자격',
+      name: '대형 버스 운전자격',
+      targetStyles: ['bus'],
+      bonusPct: 20,
+      rewardCoins: 500,
+      rewardKRW: 300000,
+      perkText: '고속·시내버스 수익 +20%',
+      questions: [
+        { q: '[버스 자격] 다수의 승객을 태운 대형 버스 운행 시 사고 예방 요령은?', a: ['전방 사고/정체 시 미리 브레이크로 감속', '좁은 틈으로 무리한 추월', '중립(N) 기어로 급가속'], correct: 0 },
+        { q: '[버스 자격] 경찰 현장 황색실선(중앙선) 침범 적발 시 범칙금은?', a: ['60,000원', '3,000원', '면제'], correct: 0 },
+        { q: '[버스 자격] 기어 변속 중 공회전·탄력주행(중립 N) 전환 키는?', a: ['N', 'K', 'J'], correct: 0 }
+      ]
+    },
+    {
+      id: 'special',
+      icon: '🏎️',
+      badge: '특수 VIP',
+      name: '특수 슈퍼카 · 리무진 면허',
+      targetStyles: ['supercar', 'hypercar', 'roadster', 'limousine', 'police'],
+      bonusPct: 12,
+      rewardCoins: 700,
+      rewardKRW: 500000,
+      perkText: '전 차량 공통 주행 수익 +12%',
+      questions: [
+        { q: '[특수 면허] 300km/h 이상 초고속 주행 시 고속도로 시티 출구(IC)의 규칙은?', a: ['AI 전용 출구이므로 본선 직진 유지', '무조건 우측으로 진입', '역주행 가능'], correct: 0 },
+        { q: '[특수 면허] 고속으로 앞차를 아슬아슬하게 안전 추월하면 발동하는 보너스는?', a: ['니어미스 콤보(현금 + 부스터 충전)', '연료 감소', '엔진 정지'], correct: 0 },
+        { q: '[특수 면허] 서울에서 20km 이상 떨어진 시골 구간 진입 시 제한속도는?', a: ['90 km/h', '300 km/h', '30 km/h'], correct: 0 }
+      ]
+    }
   ];
-  const QUESTION_BANK = [
-    {q:'교차로에 진입하려는 순간 앞쪽 정체로 교차로 안에 갇힐 가능성이 있다. 올바른 행동은?',a:['일단 진입해 교차로 안에서 기다린다','정체가 해소되어 교차로를 빠져나갈 수 있을 때까지 정지선 앞에서 기다린다','경적을 울리며 진입한다','반대 차로로 우회한다'],c:1},
-    {q:'황색 신호가 켜졌을 때 정지선에 도달하기 전 안전하게 정지할 수 있다면?',a:['속도를 높여 통과한다','정지선 앞에 정지한다','중앙선을 넘어 피한다','앞차를 따라 무조건 통과한다'],c:1},
-    {q:'비가 내려 노면이 젖은 도로에서 가장 적절한 운전 방법은?',a:['평소보다 차간거리를 늘리고 속도를 줄인다','급제동을 반복한다','앞차에 바짝 붙는다','급격하게 핸들을 조작한다'],c:0},
-    {q:'운전 중 긴급차량이 사이렌을 울리며 접근한다. 가장 적절한 행동은?',a:['급하게 중앙선으로 이동한다','진행을 방해하지 않도록 주변을 확인하고 안전하게 양보한다','속도를 높여 앞서간다','도로 한가운데 즉시 정차한다'],c:1},
-    {q:'차로 변경을 하기 전 반드시 확인해야 할 사항으로 가장 적절한 것은?',a:['방향지시등, 거울, 사각지대 및 주변 차량','내비게이션 화면만','앞차의 색상','엔진 회전음만'],c:0},
-    {q:'황색 실선으로 표시된 중앙선의 의미는?',a:['필요하면 언제든 넘어갈 수 있다','반대 방향 교통과 분리하는 선으로 침범하면 안 된다','주차 구역 표시다','추월 전용 구역이다'],c:1},
-    {q:'앞차가 갑자기 급제동할 가능성이 있는 상황에서 안전한 방법은?',a:['차간거리를 충분히 확보하고 전방을 주시한다','앞차 바로 뒤에 붙는다','휴대전화를 확인한다','급가속으로 추월한다'],c:0},
-    {q:'운전 중 졸음이 오거나 집중력이 떨어지는 경우 가장 안전한 조치는?',a:['창문만 열고 계속 운전한다','속도를 높여 빨리 도착한다','안전한 장소에 정차해 충분히 쉰다','음악 소리를 크게 한다'],c:2},
-    {q:'보행자가 횡단보도를 건너고 있거나 건너려는 상황에서는?',a:['보행자의 안전을 위해 정지하고 양보한다','경적을 울리며 통과한다','반대 차로로 피해간다','속도를 유지한다'],c:0},
-    {q:'고속 주행 중 타이어 이상이나 차량 흔들림을 느꼈을 때 적절한 행동은?',a:['급격히 핸들을 꺾는다','급제동과 급조향을 피하고 속도를 서서히 줄여 안전한 곳에 정차한다','즉시 후진한다','계속 최고속도로 주행한다'],c:1},
-    {q:'터널에 진입할 때 올바른 운전 방법은?',a:['전조등을 켜고 차간거리를 유지하며 차로를 지킨다','터널 안에서 차로를 자주 변경한다','안전거리를 줄인다','터널 안에서 유턴한다'],c:0},
-    {q:'교통사고 현장을 발견했을 때 가장 먼저 고려해야 할 사항은?',a:['사고 구경을 위해 감속하며 정차한다','2차 사고를 막고 안전을 확보한 뒤 필요한 신고·구호를 한다','사고 차량을 임의로 이동시킨다','현장을 촬영하며 도로를 막는다'],c:1},
-    {q:'운전 중 휴대전화 사용에 대한 설명으로 옳은 것은?',a:['저속이면 자유롭게 사용해도 된다','운전 중에는 사용하지 않고 필요한 경우 안전한 곳에 정차한다','직선도로에서는 괜찮다','신호 대기 중이면 항상 괜찮다'],c:1},
-    {q:'철길 건널목에 차단기가 내려오거나 경보가 작동하면?',a:['차단기 옆으로 통과한다','정지선 앞에 정지하고 안전이 확인될 때까지 기다린다','경적을 울리며 통과한다','후진해 반대 차로로 간다'],c:1},
-    {q:'내리막길에서 긴 구간을 주행할 때 바람직한 방법은?',a:['저단 기어 등 적절한 엔진 브레이크를 활용하고 속도를 통제한다','기어를 중립에 둔다','브레이크를 계속 강하게 밟는다','시동을 끈다'],c:0},
-    {q:'교차로에서 좌회전할 때 가장 중요한 확인 사항은?',a:['맞은편 직진 차량과 보행자 등 주변 교통을 확인하고 신호·표시에 따른다','속도를 높여 먼저 돈다','중앙선을 가로질러 크게 돈다','방향지시등은 필요 없다'],c:0},
-    {q:'차량의 제동거리가 길어지는 대표적인 조건은?',a:['속도가 높거나 노면이 미끄러운 경우','속도가 낮고 노면이 건조한 경우','차간거리가 넓은 경우','타이어 공기압이 적정한 경우'],c:0},
-    {q:'운전면허 시험 중 중앙선을 침범하거나 신호를 위반하면?',a:['시간만 단축되므로 가산점','중대한 안전 위반으로 큰 감점 또는 실격 처리될 수 있다','아무런 영향이 없다','도착 후 보너스를 받는다'],c:1},
-    {q:'차량이 미끄러지기 시작했을 때 가장 피해야 할 조작은?',a:['급격한 조향·급제동','주변을 살피며 부드럽게 조작','가속페달에서 발을 떼고 상황을 판단','안전한 방향으로 차량을 안정시킴'],c:0},
-    {q:'운전자가 출발하기 전에 확인해야 할 기본 사항으로 가장 적절한 것은?',a:['좌석·거울·안전띠 및 차량 주변 안전','음악 재생목록','최고속도 설정','도착지 사진'],c:0},
-    {q:'어린이 보호구역에서 가장 바람직한 운전 태도는?',a:['주변을 세심하게 살피고 제한속도와 안전수칙을 준수한다','경적을 계속 울린다','차량이 없으면 제한속도를 무시한다','보행자보다 먼저 통과한다'],c:0},
-    {q:'차로에 장애물이 나타났을 때 적절한 대응은?',a:['뒤따르는 차량과 옆 차로를 확인하고 충분히 감속해 안전하게 대응한다','급하게 반대 차로로 이동한다','눈을 감고 지나간다','장애물을 향해 가속한다'],c:0},
-    {q:'교통안전 표지와 노면 표시가 서로 다른 행동을 유도하는 것처럼 보이면?',a:['편한 쪽을 임의로 선택한다','주변 상황을 확인하고 법규와 안전을 우선해 진행한다','무조건 가속한다','다른 차량을 따라간다'],c:1},
-    {q:'운전 중 차량의 사각지대를 확인하는 가장 적절한 방법은?',a:['거울만 한 번 본다','거울 확인과 함께 고개를 돌려 직접 확인한다','경적을 울린다','차량 속도를 높인다'],c:1},
-    {q:'시험장 도로주행에서 목적지에 도착하는 것 외에 가장 중요한 평가 기준은?',a:['빠른 도착','신호·차로·중앙선 준수와 안전한 조작','경적 사용 횟수','최고속도 기록'],c:1}
-  ];
-  const CLASS_QUESTIONS = {
-    small:[{q:'이륜차 주행 중 노면의 맨홀·도색 구간을 지날 때 적절한 방법은?',a:['급제동·급조향을 피하고 속도를 줄여 부드럽게 통과한다','차체를 급격히 기울인다','가속하며 급하게 통과한다','앞브레이크만 강하게 잡는다'],c:0},{q:'이륜차가 정지할 때 안정성을 높이는 방법은?',a:['주변을 확인하고 앞·뒤 브레이크를 부드럽게 조작한다','한쪽 브레이크를 갑자기 잠근다','발을 바닥에 끌며 고속으로 정지한다','핸들을 급격히 꺾는다'],c:0}],
-    normal:[{q:'차량 폭이 넓은 SUV로 좁은 도로를 통과할 때 올바른 방법은?',a:['차폭과 양옆 간격을 확인하며 저속으로 통과한다','중앙선을 밟고 통과한다','거울을 접고 속도를 높인다','앞차에 바짝 붙는다'],c:0}],
-    taxi:[{q:'승객 승하차를 위해 정차할 때 가장 적절한 장소는?',a:['교통 흐름과 보행자 안전을 해치지 않는 지정·안전 장소','교차로 한가운데','횡단보도 위','버스 정류장 진출입을 막는 위치'],c:0}],
-    large:[{q:'적재물을 실은 화물차가 회전할 때 특히 주의할 사항은?',a:['내륜차와 적재물 쏠림을 고려해 저속으로 회전한다','급가속으로 회전한다','차체가 크므로 중앙선을 넘어간다','급제동하며 회전한다'],c:0}],
-    bus:[{q:'승객이 탑승한 버스가 출발하기 전 확인할 사항은?',a:['승객 착석·문 닫힘·주변 안전을 확인한다','문이 열린 채 출발한다','급출발해 시간을 맞춘다','정류장 주변을 확인하지 않는다'],c:0}],
-    special:[{q:'고성능 차량의 가속 성능이 높을수록 필요한 운전 태도는?',a:['속도와 제동거리를 고려해 여유 있게 조작한다','가속 성능을 항상 최대한 사용한다','차간거리를 줄인다','제한속도를 무시한다'],c:0}]
+
+  let licenseData = {};
+  try { licenseData = JSON.parse(localStorage.getItem(LICENSE_STORAGE_KEY) || '{}') || {}; } catch {}
+  let activeExam = null, qIdx = 0;
+  const modal = document.getElementById('licenseModal');
+  const area = document.getElementById('licenseExamArea');
+
+  window.HighwayLicenseBonus = {
+    getOwnedCount: () => Object.keys(licenseData).length,
+    hasLicense: (id) => Boolean(licenseData[id]),
+    getRequiredLicenseForCar: (carOrStyle) => {
+      if (!carOrStyle) return null;
+      const style = typeof carOrStyle === 'string'
+        ? carOrStyle
+        : (carOrStyle.style || window.Highway3D?.resolveCarStyle?.(carOrStyle)?.style || '');
+      if (style === 'bus') return { id: 'bus', icon: '🚌', name: '대형 버스 운전자격' };
+      if (style === 'taxi') return { id: 'taxi', icon: '🚕', name: '영업용 택시 운전자격' };
+      if (style === 'truck') return { id: 'large', icon: '🚚', name: '1종 대형 (화물트럭) 면허' };
+      // 일반 소형·승용·SUV·쿠페·EV·럭셔리·슈퍼카 등은 면허증 없이도 운전 가능
+      return null;
+    },
+    canDriveCar: (carOrStyle) => {
+      const req = window.HighwayLicenseBonus.getRequiredLicenseForCar(carOrStyle);
+      if (!req) return { ok: true, required: null };
+      return { ok: Boolean(licenseData[req.id]), required: req };
+    },
+    openLicenseModal: () => {
+      if (gameState === 'PLAYING') { alert('주행을 종료한 뒤 시험장에 입장할 수 있습니다.'); return; }
+      renderLevels();
+      modal?.classList.remove('hidden');
+    },
+    getMultiplier: (carStyle) => {
+      let mult = 1.0;
+      LICENSE_TYPES.forEach((lv) => {
+        if (!licenseData[lv.id]) return;
+        if (lv.id === 'special' || lv.targetStyles.includes(carStyle)) {
+          mult += lv.bonusPct / 100;
+        }
+      });
+      return mult;
+    }
   };
-  let licenseData={}; try{licenseData=JSON.parse(localStorage.getItem(LICENSE_STORAGE_KEY)||'{}')||{};}catch{}
-  // 이전 버전의 면허는 새 필기·도로주행 기준을 통과한 것으로 인정하지 않는다.
-  let activeExam=null, writtenQuestions=[], writtenIndex=0, writtenCorrect=0, road=null, roadRAF=0, roadLast=0;
-  const modal=document.getElementById('licenseModal'), area=document.getElementById('licenseExamArea');
-  const styleOf = car => typeof car==='string' ? car : (car?.style || window.Highway3D?.resolveCarStyle?.(car)?.style || 'sedan');
-  function isLicenseExempt(car){
-    const st=styleOf(car);
-    // 기본 지급 차량(k_sedan)과 일반 승용 세단은 면허시험 없이 운전 가능
-    return (typeof car==='object' && car!==null && car.id==='k_sedan') || st==='sedan';
+
+  function renderLevels() {
+    const holder = document.getElementById('licenseLevels');
+    if (!holder) return;
+    holder.innerHTML = LICENSE_TYPES.map((lv) => {
+      const passed = !!licenseData[lv.id];
+      return `
+        <div class="rounded-xl border p-3.5 transition ${passed ? 'border-emerald-400/55 bg-emerald-950/25' : 'border-amber-300/20 bg-slate-900/90 hover:border-amber-300/50'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xl">${lv.icon}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${passed ? 'bg-emerald-500/25 text-emerald-200 border border-emerald-400/40' : 'bg-amber-500/15 text-amber-200 border border-amber-300/35'}">${passed ? '✓ 취득 완료' : lv.badge}</span>
+          </div>
+          <div class="font-black text-sm text-white mt-2">${lv.name}</div>
+          <div class="text-[11px] text-cyan-300 mt-1">${lv.perkText}</div>
+          <div class="text-[10px] text-amber-300 mt-1.5 font-bold">보상: +${lv.rewardCoins}코인 · +${lv.rewardKRW.toLocaleString('ko-KR')}원</div>
+          <button data-license="${lv.id}" class="mt-3 w-full rounded-lg px-3 py-2 text-xs font-black cursor-pointer transition ${passed ? 'bg-slate-800 hover:bg-slate-700 text-emerald-300 border border-emerald-500/30' : 'bg-gradient-to-r from-emerald-600 to-teal-500 hover:brightness-110 text-white'}">${passed ? '자격증 확인 / 재응시' : '시험 응시하기'}</button>
+        </div>
+      `;
+    }).join('');
+    holder.querySelectorAll('[data-license]').forEach((b) => {
+      b.addEventListener('click', () => {
+        activeExam = LICENSE_TYPES.find((l) => l.id === b.dataset.license);
+        qIdx = 0;
+        renderQ();
+      });
+    });
   }
-  function requiredFor(car){
-    const st=styleOf(car);
-    if(['motorcycle','scooter','bike'].includes(st)) return LICENSE_TYPES[0];
-    if(st==='taxi') return LICENSE_TYPES[2];
-    if(st==='truck') return LICENSE_TYPES[3];
-    if(['bus','wide_bus'].includes(st)) return LICENSE_TYPES[4];
-    if(['supercar','hypercar','roadster','droptail','limousine','police'].includes(st)) return LICENSE_TYPES[5];
-    if(['suv','luxury_suv','coupe','luxury_sedan'].includes(st)) return LICENSE_TYPES[1];
-    return LICENSE_TYPES[0];
+
+  function renderQ() {
+    if (!activeExam || !area) return;
+    const q = activeExam.questions[qIdx];
+    area.innerHTML = `
+      <div class="flex items-center justify-between gap-2 text-xs">
+        <span class="text-emerald-300 font-black">${activeExam.icon} ${activeExam.name} · 문항 ${qIdx + 1} / ${activeExam.questions.length}</span>
+        <span class="text-amber-300 font-bold">${activeExam.badge}</span>
+      </div>
+      <h3 class="text-base md:text-lg font-black text-white mt-3">${q.q}</h3>
+      <div class="grid gap-2 mt-4">
+        ${q.a.map((ans, i) => `<button data-ans="${i}" class="rounded-xl border border-slate-700 bg-slate-800/90 hover:bg-slate-700 hover:border-amber-300/50 p-3 text-left text-sm text-slate-100 cursor-pointer transition">${i + 1}. ${ans}</button>`).join('')}
+      </div>`;
+    area.querySelectorAll('[data-ans]').forEach((b) => b.addEventListener('click', () => {
+      if (Number(b.dataset.ans) !== q.correct) {
+        area.innerHTML = `<div class="text-center py-7"><div class="text-4xl mb-2">❌</div><div class="text-rose-300 font-black text-base">불합격! 오답을 선택했습니다.</div><div class="text-xs text-slate-400 mt-1">정답을 확인하고 다시 도전해 보세요.</div><button id="retryLicenseBtn" type="button" class="mt-4 px-5 py-2 rounded-xl bg-amber-500 text-slate-950 font-black text-xs cursor-pointer">다시 응시하기</button></div>`;
+        area.querySelector('#retryLicenseBtn')?.addEventListener('click', () => { qIdx = 0; renderQ(); });
+        return;
+      }
+      qIdx++;
+      if (qIdx < activeExam.questions.length) {
+        renderQ();
+      } else {
+        const firstPass = !licenseData[activeExam.id];
+        licenseData[activeExam.id] = { passedAt: Date.now() };
+        localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify(licenseData));
+        if (firstPass) {
+          totalCoins += activeExam.rewardCoins;
+          saveUserData();
+          window.HighwayEconomyBridge?.addMoneyKRW?.(activeExam.rewardKRW, false);
+        }
+        renderLevels();
+        area.innerHTML = `
+          <div class="text-center py-6">
+            <div class="text-5xl">${activeExam.icon}</div>
+            <h3 class="text-2xl font-black text-emerald-300 mt-2">${activeExam.name} 합격!</h3>
+            <p class="text-xs text-amber-200 mt-1">${firstPass ? `최초 합격 보상: +${activeExam.rewardCoins}코인 · +${activeExam.rewardKRW.toLocaleString('ko-KR')}원 지급 완료!` : '이미 취득한 면허입니다. 모의 시험 통과!'}</p>
+            <div class="inline-block mt-3 px-4 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-xs font-bold text-emerald-200">✨ 적용 효과: ${activeExam.perkText}</div>
+          </div>`;
+      }
+    }));
   }
-  window.HighwayLicenseBonus={
-    getOwnedCount:()=>Object.keys(licenseData).filter(k=>licenseData[k]?.written>=PASS_SCORE&&licenseData[k]?.road>=PASS_SCORE).length,
-    hasLicense:id=>Boolean(licenseData[id]?.written>=PASS_SCORE&&licenseData[id]?.road>=PASS_SCORE),
-    getRequiredLicenseForCar:car=>{if(isLicenseExempt(car))return null;const l=requiredFor(car);return {id:l.id,icon:l.icon,name:l.name};},
-    canDriveCar:car=>{if(isLicenseExempt(car))return {ok:true,required:null,exempt:true};const l=requiredFor(car),ok=Boolean(licenseData[l.id]?.written>=PASS_SCORE&&licenseData[l.id]?.road>=PASS_SCORE);return {ok,required:{id:l.id,icon:l.icon,name:l.name},exempt:false};},
-    openLicenseModal:()=>{if(gameState==='PLAYING'){alert('주행을 종료한 뒤 시험장에 입장할 수 있습니다.');return;}renderLevels();modal?.classList.remove('hidden');},
-    getMultiplier:style=>LICENSE_TYPES.reduce((m,l)=>m+(window.HighwayLicenseBonus.hasLicense(l.id)&&(l.id==='special'||l.targetStyles.includes(style))?l.bonusPct/100:0),1)
-  };
-  function renderLevels(){
-    const holder=document.getElementById('licenseLevels');if(!holder)return;
-    holder.innerHTML=LICENSE_TYPES.map(l=>{const d=licenseData[l.id],pass=!!(d?.written>=PASS_SCORE&&d?.road>=PASS_SCORE);return `<div class="rounded-xl border p-3.5 ${pass?'border-emerald-400/55 bg-emerald-950/25':'border-amber-300/20 bg-slate-900/90'}"><div class="flex items-center justify-between"><span class="text-xl">${l.icon}</span><span class="text-[10px] font-black ${pass?'text-emerald-300':'text-amber-200'}">${pass?'✓ 취득 완료':l.badge}</span></div><div class="font-black text-sm text-white mt-2">${l.name}</div><div class="text-[11px] text-cyan-300 mt-1">${l.perkText}</div><div class="text-[10px] text-slate-300 mt-1">필기 ${d?.written??'—'}점 · 도로주행 ${d?.road??'—'}점 (각 ${PASS_SCORE}점 이상)</div><button data-license="${l.id}" class="mt-3 w-full rounded-lg px-3 py-2 text-xs font-black ${pass?'bg-slate-800 text-emerald-300':'bg-gradient-to-r from-emerald-600 to-teal-500 text-white'}">${pass?'면허 확인 / 재시험':'필기·도로주행 응시'}</button></div>`;}).join('');
-    holder.querySelectorAll('[data-license]').forEach(b=>b.addEventListener('click',()=>{activeExam=LICENSE_TYPES.find(l=>l.id===b.dataset.license);startWritten();}));
-  }
-  function startWritten(){
-    stopRoad(); const pool=[...QUESTION_BANK,...(CLASS_QUESTIONS[activeExam.id]||[])];
-    for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]];}
-    writtenQuestions=pool.slice(0,10);writtenIndex=0;writtenCorrect=0;renderWritten();
-  }
-  function renderWritten(){
-    if(!activeExam||!area)return;const q=writtenQuestions[writtenIndex];
-    area.innerHTML=`<div class="flex justify-between text-xs"><b class="text-emerald-300">${activeExam.icon} ${activeExam.name} · 필기시험</b><b class="text-amber-300">${writtenIndex+1} / 10문항</b></div><div class="h-2 bg-slate-800 rounded-full mt-3"><div class="h-full bg-emerald-500 rounded-full" style="width:${writtenIndex*10}%"></div></div><h3 class="text-base md:text-lg font-black text-white mt-4 leading-relaxed">${q.q}</h3><div class="grid gap-2 mt-4">${q.a.map((a,i)=>`<button data-ans="${i}" class="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 p-3 text-left text-sm text-slate-100">${i+1}. ${a}</button>`).join('')}</div><p class="text-[11px] text-slate-400 mt-3">필기시험은 10문항이며 8문항 이상 정답(80점)이 필요합니다.</p>`;
-    area.querySelectorAll('[data-ans]').forEach(b=>b.addEventListener('click',()=>{if(Number(b.dataset.ans)===q.c)writtenCorrect++;writtenIndex++;if(writtenIndex<10)renderWritten();else finishWritten();}));
-  }
-  function finishWritten(){
-    const score=writtenCorrect*10;
-    if(score<PASS_SCORE){area.innerHTML=`<div class="text-center py-6"><div class="text-4xl">📝</div><h3 class="text-xl font-black text-rose-300 mt-2">필기시험 불합격 · ${score}점</h3><p class="text-sm text-slate-300 mt-2">80점 이상이어야 도로주행시험에 응시할 수 있습니다.</p><button id="retryWritten" class="mt-4 px-5 py-2 rounded-xl bg-amber-500 text-slate-950 font-black">필기시험 다시 보기</button></div>`;area.querySelector('#retryWritten').onclick=startWritten;return;}
-    area.innerHTML=`<div class="text-center py-5"><div class="text-4xl">✅</div><h3 class="text-xl font-black text-emerald-300 mt-2">필기시험 합격 · ${score}점</h3><p class="text-xs text-slate-300 mt-2">이제 시험장 코스에서 신호와 중앙선을 지키며 목적지까지 주행하세요.</p><button id="startRoadExam" class="mt-4 px-5 py-3 rounded-xl bg-emerald-600 text-white font-black">🚦 도로주행시험 시작</button></div>`;
-    area.querySelector('#startRoadExam').onclick=()=>startRoad(score);
-  }
-  function stopRoad(){if(roadRAF)cancelAnimationFrame(roadRAF);roadRAF=0;road=null;window.removeEventListener('keydown',roadKeyDown);window.removeEventListener('keyup',roadKeyUp);}
-  function startRoad(writtenScore){
-    stopRoad();road={writtenScore,x:450,speed:0,distance:0,score:100,done:false,keys:{},lastSignal:0,signalPassed:{},message:'우측 차로를 유지하고 녹색 신호에 맞춰 출발하세요.',lastPenalty:0};
-    area.innerHTML=`<div class="flex flex-wrap justify-between gap-2 text-xs mb-2"><b class="text-emerald-300">🚘 실기 도로주행시험</b><span class="text-white">필기 ${writtenScore}점 · 실기 기준 ${PASS_SCORE}점</span></div><div class="grid grid-cols-3 gap-2 mb-2 text-center"><div class="bg-slate-800 rounded-lg p-2"><div class="text-[10px] text-slate-400">속도</div><b id="examSpeed" class="text-cyan-300">0 km/h</b></div><div class="bg-slate-800 rounded-lg p-2"><div class="text-[10px] text-slate-400">주행거리</div><b id="examDistance" class="text-white">0 / 1000m</b></div><div class="bg-slate-800 rounded-lg p-2"><div class="text-[10px] text-slate-400">현재 점수</div><b id="examScore" class="text-emerald-300">100점</b></div></div><canvas id="licenseRoadCanvas" width="720" height="390" class="w-full rounded-xl border border-slate-600 bg-slate-800" style="max-height:52vh;touch-action:none"></canvas><p id="examMessage" class="text-center text-xs text-amber-200 mt-2">${road.message}</p><div class="grid grid-cols-4 gap-2 mt-3"><button data-drive="left" class="rounded-lg bg-slate-700 p-3 font-black">◀ 좌</button><button data-drive="brake" class="rounded-lg bg-rose-700 p-3 font-black">브레이크</button><button data-drive="gas" class="rounded-lg bg-emerald-700 p-3 font-black">가속</button><button data-drive="right" class="rounded-lg bg-slate-700 p-3 font-black">우 ▶</button></div><p class="text-[10px] text-slate-400 mt-2 text-center">키보드: W/↑ 가속 · S/↓ 브레이크 · A/← 좌회전 · D/→ 우회전</p><button id="cancelRoadExam" class="w-full mt-3 rounded-lg bg-slate-700 p-2 text-xs text-slate-200">시험 중단 (불합격 처리)</button>`;
-    const canvas=document.getElementById('licenseRoadCanvas');road.ctx=canvas.getContext('2d');road.canvas=canvas;
-    area.querySelectorAll('[data-drive]').forEach(b=>{const k=b.dataset.drive;b.addEventListener('pointerdown',e=>{e.preventDefault();road.keys[k]=true;});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{if(road)road.keys[k]=false;}));});
-    document.getElementById('cancelRoadExam').onclick=()=>finishRoad(false,'시험을 중단했습니다.');
-    window.addEventListener('keydown',roadKeyDown);window.addEventListener('keyup',roadKeyUp);roadLast=performance.now();roadRAF=requestAnimationFrame(roadFrame);
-  }
-  function roadKeyDown(e){if(!road)return;const map={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};const k=map[e.code];if(k){e.preventDefault();road.keys[k]=true;}}
-  function roadKeyUp(e){if(!road)return;const map={ArrowUp:'gas',KeyW:'gas',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};const k=map[e.code];if(k)road.keys[k]=false;}
-  function penalty(points,msg){if(!road)return;road.score=Math.max(0,road.score-points);road.message=msg;}
-  function roadFrame(now){if(!road)return;const dt=Math.min(.05,(now-roadLast)/1000);roadLast=now;const r=road;
-    if(r.keys.gas)r.speed=Math.min(75,r.speed+42*dt);else r.speed=Math.max(0,r.speed-10*dt);if(r.keys.brake)r.speed=Math.max(0,r.speed-85*dt);
-    if(r.keys.left)r.x-=175*dt;if(r.keys.right)r.x+=175*dt;r.x=Math.max(215,Math.min(565,r.x));
-    if(r.x<375){if(now-r.lastPenalty>900){penalty(20,'중앙선 침범! 20점 감점');r.lastPenalty=now;}r.x=375;}
-    if(r.x<245||r.x>555){if(now-r.lastPenalty>900){penalty(15,'차로 이탈! 15점 감점');r.lastPenalty=now;}}
-    const old=r.distance;r.distance+=r.speed/3.6*dt;
-    [300,650].forEach((mark,i)=>{if(!r.signalPassed[i]&&r.distance>=mark-45&&r.distance<=mark+8){const phase=(now/1000)%12;const green=phase<6;const yellow=phase>=6&&phase<8;const red=phase>=8;if(r.distance>=mark-15&&r.distance<mark&&r.speed>3&&red){penalty(25,'적색 신호 위반! 25점 감점');r.signalPassed[i]='red';}else if(r.distance>=mark&&r.signalPassed[i]===undefined){if(red||yellow&&r.speed>8){penalty(25,'신호 위반! 25점 감점');}else if(r.speed>55){penalty(10,'교차로 접근 과속! 10점 감점');}r.signalPassed[i]='passed';}}});
-    if(r.distance>=1000){r.distance=1000;finishRoad(true,'목적지 도착');return;}
-    drawRoad(r,now);const sp=document.getElementById('examSpeed'),di=document.getElementById('examDistance'),sc=document.getElementById('examScore'),me=document.getElementById('examMessage');if(sp)sp.textContent=`${Math.round(r.speed)} km/h`;if(di)di.textContent=`${Math.floor(r.distance)} / 1000m`;if(sc)sc.textContent=`${r.score}점`;if(me)me.textContent=r.message;
-    roadRAF=requestAnimationFrame(roadFrame);
-  }
-  function drawRoad(r,now){const c=r.ctx,w=720,h=390;c.clearRect(0,0,w,h);c.fillStyle='#14532d';c.fillRect(0,0,w,h);c.fillStyle='#334155';c.fillRect(210,0,350,h);c.fillStyle='#cbd5e1';c.fillRect(210,0,5,h);c.fillRect(555,0,5,h);c.strokeStyle='#facc15';c.lineWidth=5;c.setLineDash([22,18]);c.beginPath();c.moveTo(375,0);c.lineTo(375,h);c.stroke();c.setLineDash([]);c.strokeStyle='#f8fafc';c.lineWidth=3;c.setLineDash([20,18]);c.beginPath();c.moveTo(465,0);c.lineTo(465,h);c.stroke();c.setLineDash([]);
-    // 전방 신호등은 실제 시간에 따라 녹색·황색·적색으로 순환
-    const next=[300,650].find(m=>m>r.distance);if(next!==undefined){const phase=(now/1000)%12;const col=phase<6?'#22c55e':phase<8?'#facc15':'#ef4444';c.fillStyle='#0f172a';c.fillRect(600,25,82,92);c.fillStyle='#475569';c.fillRect(635,117,12,35);['#ef4444','#facc15','#22c55e'].forEach((v,i)=>{c.beginPath();c.fillStyle=v;c.globalAlpha=(i===0&&col==='#ef4444'||i===1&&col==='#facc15'||i===2&&col==='#22c55e')?1:.22;c.arc(641,45+i*29,10,0,Math.PI*2);c.fill();});c.globalAlpha=1;c.fillStyle='#fff';c.font='bold 12px sans-serif';c.fillText('신호등',612,17);const y=190+((next-r.distance)*1.2);if(y>0&&y<h){c.fillStyle='#f8fafc';c.fillRect(216,y,338,5);}}
-    // 플레이어 차량
-    c.fillStyle='#0f172a';c.fillRect(r.x-23,300,46,70);c.fillStyle='#38bdf8';c.fillRect(r.x-17,309,34,18);c.fillStyle='#f8fafc';c.fillRect(r.x-17,346,8,8);c.fillRect(r.x+9,346,8,8);c.fillStyle='#ef4444';c.fillRect(r.x-17,360,8,5);c.fillRect(r.x+9,360,8,5);c.fillStyle='#fff';c.font='bold 12px sans-serif';c.fillText('시험 차량',r.x-28,290);c.fillStyle='#fff';c.font='bold 14px sans-serif';c.fillText(`목적지까지 ${Math.max(0,Math.ceil(1000-r.distance))}m`,20,28);
-  }
-  function finishRoad(arrived,reason){if(!road)return;const r=road;stopRoad();const roadScore=arrived?r.score:0;const passed=arrived&&r.writtenScore>=PASS_SCORE&&roadScore>=PASS_SCORE;
-    if(passed){const first=!window.HighwayLicenseBonus.hasLicense(activeExam.id);licenseData[activeExam.id]={written:r.writtenScore,road:roadScore,passedAt:Date.now()};localStorage.setItem(LICENSE_STORAGE_KEY,JSON.stringify(licenseData));if(first){totalCoins+=activeExam.rewardCoins;saveUserData();window.HighwayEconomyBridge?.addMoneyKRW?.(activeExam.rewardKRW,false);}renderLevels();area.innerHTML=`<div class="text-center py-6"><div class="text-5xl">🏅</div><h3 class="text-2xl font-black text-emerald-300 mt-2">${activeExam.name} 최종 합격!</h3><p class="text-sm text-white mt-3">필기 ${r.writtenScore}점 · 도로주행 ${roadScore}점</p><p class="text-xs text-emerald-200 mt-2">모든 시험에서 ${PASS_SCORE}점 이상을 달성했습니다.</p><p class="text-xs text-amber-200 mt-2">${first?`최초 합격 보상 +${activeExam.rewardCoins}코인 · +${activeExam.rewardKRW.toLocaleString('ko-KR')}원`:'이미 취득한 면허입니다. 재시험 통과!'}</p></div>`;
-    }else{area.innerHTML=`<div class="text-center py-6"><div class="text-5xl">${arrived?'⚠️':'❌'}</div><h3 class="text-xl font-black text-rose-300 mt-2">도로주행 불합격</h3><p class="text-sm text-white mt-2">${reason}</p><p class="text-sm text-slate-300 mt-2">필기 ${r.writtenScore}점 · 도로주행 ${roadScore}점</p><p class="text-xs text-amber-200 mt-2">각 시험에서 ${PASS_SCORE}점 이상을 받아야 합니다. 중앙선·신호 위반은 큰 감점입니다.</p><button id="retryFullExam" class="mt-4 px-5 py-2 rounded-xl bg-amber-500 text-slate-950 font-black">필기시험부터 다시 응시</button></div>`;area.querySelector('#retryFullExam').onclick=startWritten;}
-  }
-  document.getElementById('openLicenseBtn')?.addEventListener('click',()=>{if(gameState==='PLAYING'){alert('주행을 종료한 뒤 시험장에 입장할 수 있습니다.');return;}renderLevels();modal?.classList.remove('hidden');});
-  const close=()=>{stopRoad();modal?.classList.add('hidden');};document.getElementById('closeLicenseBtn')?.addEventListener('click',close);document.getElementById('licenseDoneBtn')?.addEventListener('click',close);
+
+  document.getElementById('openLicenseBtn')?.addEventListener('click', () => {
+    if (gameState === 'PLAYING') { alert('주행을 종료한 뒤 시험장에 입장할 수 있습니다.'); return; }
+    renderLevels();
+    modal?.classList.remove('hidden');
+  });
+  const close = () => modal?.classList.add('hidden');
+  document.getElementById('closeLicenseBtn')?.addEventListener('click', close);
+  document.getElementById('licenseDoneBtn')?.addEventListener('click', close);
 })();
 
 // ----------------------------------------------------------------------------
@@ -12679,14 +12744,6 @@ const AchSystem = (() => {
           const owned = car.priceKRW === 0 || unlocked.includes(car.id);
           const equipped = equippedId === car.id;
           const selected = showroom.selectedCarId === car.id;
-          const licCheck = global.HighwayLicenseBonus?.canDriveCar?.(car) || { ok: true, required: null };
-          const reqLic = licCheck.required;
-          const canDrive = licCheck.ok;
-          const licBadge = reqLic
-            ? (canDrive
-                ? `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold text-[9px]">✅ ${reqLic.name} 보유</span>`
-                : `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/45 text-rose-200 font-bold text-[9px]">🪪 ${reqLic.name} 필요</span>`)
-            : `<span class="inline-block mt-1 px-1.5 py-0.5 rounded bg-slate-800/80 text-slate-400 font-bold text-[9px]">🚗 일반 면허 불필요</span>`;
 
           return `
             <div data-preview-car="${car.id}" class="cursor-pointer rounded-xl border p-3 transition ${selected ? 'border-cyan-400 bg-cyan-950/30 ring-1 ring-cyan-400/50' : owned ? 'border-emerald-500/40 bg-slate-900/90' : 'border-slate-800 bg-slate-900/60 hover:border-slate-600'}">
@@ -12701,14 +12758,11 @@ const AchSystem = (() => {
                 ${equipped ? '<span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[10px] shrink-0">장착중</span>' : owned ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px] shrink-0">보유</span>' : ''}
               </div>
               <div class="text-[10px] text-slate-400 mt-1.5">${car.perkText}</div>
-              <div>${licBadge}</div>
               <div class="mt-2 flex gap-1.5">
                 ${equipped
                   ? '<button type="button" disabled class="flex-1 py-1.5 rounded-lg bg-slate-800 text-slate-400 font-bold text-[11px]">현재 탑승 중</button>'
                   : owned
-                    ? (canDrive
-                        ? `<button type="button" data-equip-3d="${car.id}" class="flex-1 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-black text-[11px] cursor-pointer">장착하기 (운전)</button>`
-                        : `<button type="button" data-need-license="${car.id}" class="flex-1 py-1.5 rounded-lg bg-rose-900/70 hover:bg-rose-800 border border-rose-400/50 text-rose-100 font-black text-[10px] cursor-pointer">🪪 ${reqLic.name} 취득 필요</button>`)
+                    ? `<button type="button" data-equip-3d="${car.id}" class="flex-1 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-black text-[11px] cursor-pointer">장착하기 (운전)</button>`
                     : `<button type="button" data-buy-krw="${car.id}" class="flex-1 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-black text-[10px] cursor-pointer">₩ ${economy.formatKRW(car.priceKRW)}</button>
                        <button type="button" data-buy-coin="${car.id}" class="flex-1 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[10px] cursor-pointer">🪙 ${car.priceCoins.toLocaleString()}코인</button>`
                 }
@@ -12723,27 +12777,11 @@ const AchSystem = (() => {
             this.renderCarShopGrid();
           });
         });
-        grid.querySelectorAll('[data-need-license]').forEach((btn) => {
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const car = CARS_3D_CATALOG.find((c) => c.id === btn.getAttribute('data-need-license'));
-            const req = global.HighwayLicenseBonus?.getRequiredLicenseForCar?.(car);
-            if (confirm(`🪪 [${car?.name}] 차량을 운전하려면 [${req?.name}] 면허증이 필요합니다!\n지금 운전면허 시험장으로 이동할까요?`)) {
-              this.closeShop();
-              global.HighwayLicenseBonus?.openLicenseModal?.();
-            }
-          });
-        });
         grid.querySelectorAll('[data-equip-3d]').forEach((btn) => {
           btn.addEventListener('click', (e) => {
             e.stopPropagation();
             const id = btn.getAttribute('data-equip-3d');
             const car = CARS_3D_CATALOG.find((c) => c.id === id);
-            const licCheck = global.HighwayLicenseBonus?.canDriveCar?.(car) || { ok: true };
-            if (!licCheck.ok) {
-              alert(`🪪 [${car?.name}] 운전에는 [${licCheck.required?.name}] 면허증이 필요합니다!`);
-              return;
-            }
             global.HighwayBridge?.equipCar(id);
             showroom.setCar(id);
             rebuildPlayerCar3D();
@@ -12761,19 +12799,12 @@ const AchSystem = (() => {
               return;
             }
             global.HighwayBridge?.unlockCar(car.id);
-            const licCheck = global.HighwayLicenseBonus?.canDriveCar?.(car) || { ok: true };
-            if (licCheck.ok) {
-              global.HighwayBridge?.equipCar(car.id);
-              rebuildPlayerCar3D();
-            }
+            global.HighwayBridge?.equipCar(car.id);
+            rebuildPlayerCar3D();
             global.UnifiedGame?.onCarPurchased(car.priceCoins);
             showroom.setCar(car.id);
             this.renderCarShopGrid();
-            if (licCheck.ok) {
-              alert(`🎉 [${car.name}]을(를) ${economy.formatKRW(car.priceKRW)}에 구매하고 장착했습니다!`);
-            } else {
-              alert(`🎉 [${car.name}]을(를) ${economy.formatKRW(car.priceKRW)}에 구매했습니다!\n🪪 단, 실제 운전(장착)하려면 메뉴의 [면허시험]에서 [${licCheck.required?.name}]을 취득해 주세요.`);
-            }
+            alert(`🎉 [${car.name}]을(를) ${economy.formatKRW(car.priceKRW)}에 구매하고 장착했습니다!`);
           });
         });
         grid.querySelectorAll('[data-buy-coin]').forEach((btn) => {
@@ -12786,19 +12817,12 @@ const AchSystem = (() => {
               return;
             }
             global.HighwayBridge.unlockCar(car.id);
-            const licCheck = global.HighwayLicenseBonus?.canDriveCar?.(car) || { ok: true };
-            if (licCheck.ok) {
-              global.HighwayBridge.equipCar(car.id);
-              rebuildPlayerCar3D();
-            }
+            global.HighwayBridge.equipCar(car.id);
+            rebuildPlayerCar3D();
             global.UnifiedGame?.onCarPurchased(car.priceCoins);
             showroom.setCar(car.id);
             this.renderCarShopGrid();
-            if (licCheck.ok) {
-              alert(`🎉 [${car.name}]을(를) ${car.priceCoins.toLocaleString()}코인으로 구매하고 장착했습니다!`);
-            } else {
-              alert(`🎉 [${car.name}]을(를) ${car.priceCoins.toLocaleString()}코인으로 구매했습니다!\n🪪 단, 실제 운전(장착)하려면 메뉴의 [면허시험]에서 [${licCheck.required?.name}]을 취득해 주세요.`);
-            }
+            alert(`🎉 [${car.name}]을(를) ${car.priceCoins.toLocaleString()}코인으로 구매하고 장착했습니다!`);
           });
         });
       },
@@ -14252,7 +14276,7 @@ const AchSystem = (() => {
       }
     };
 
-    // 외부 경제·수익 시스템(면허 보상 / VIP 특송 / 투자 센터) 공식 연동 퍼사드
+    // 외부 경제·수익 시스템(VIP 특송 / 투자 센터) 공식 연동 퍼사드
     global.HighwayEconomyBridge = {
       getMoneyKRW: () => economy.moneyKRW,
       formatKRW: (n) => economy.formatKRW(n),
@@ -15262,8 +15286,7 @@ const AchSystem = (() => {
         }
       }
 
-      const licenseMult = global.HighwayLicenseBonus?.getMultiplier?.(state.playerCarSpec.style) || 1.0;
-      economy.earnByDistance(kmGained, state.speed, (state.playerCarSpec.moneyMult || 1.0) * licenseMult);
+      economy.earnByDistance(kmGained, state.speed, (state.playerCarSpec.moneyMult || 1.0));
       global.HighwayIncomeSystems?.onDriveTick?.(kmGained, state.speed, state.speedLimit, rawDt);
 
       world.chunks.forEach((ch) => {
