@@ -1159,7 +1159,7 @@ body:not(.mode-2d) #threeCanvas { display:block !important; visibility:visible; 
         <div class="flex flex-col items-center gap-1.5">
           <div class="hud-glass hud-interactive rounded-full px-2.5 py-1 flex items-center gap-1.5 text-[10px] font-black">
             <span id="hudBlinkerLeft" class="text-amber-400 text-xs transition-opacity" style="opacity:0.18">◀</span>
-            <button type="button" data-blinker-btn="left" class="blinker-btn-3d px-2 py-0.5 rounded-lg border border-slate-700 text-slate-200 hover:bg-slate-800 cursor-pointer transition" title="좌측 방향지시등 [Q]">◀ 좌 [Q]</button>
+            <button type="button" data-blinker-btn="left" class="blinker-btn-3d px-2 py-0.5 rounded-lg border border-slate-700 text-slate-200 hover:bg-slate-800 cursor-pointer transition" title="좌측 방향지시등 [Z]">◀ 좌 [Z]</button>
             <button type="button" data-blinker-btn="hazard" class="blinker-btn-3d px-2 py-0.5 rounded-lg border border-slate-700 text-amber-200 hover:bg-slate-800 cursor-pointer transition" title="비상등 [X]">⚠️ [X]</button>
             <button type="button" data-blinker-btn="right" class="blinker-btn-3d px-2 py-0.5 rounded-lg border border-slate-700 text-slate-200 hover:bg-slate-800 cursor-pointer transition" title="우측 방향지시등 [C]">우 ▶ [C]</button>
             <span id="hudBlinkerRight" class="text-amber-400 text-xs transition-opacity" style="opacity:0.18">▶</span>
@@ -1168,7 +1168,7 @@ body:not(.mode-2d) #threeCanvas { display:block !important; visibility:visible; 
           <div class="hidden md:flex hud-glass rounded-full px-3.5 py-1 text-[9.5px] text-slate-300 gap-2.5 items-center">
             <span><kbd class="px-1 py-0.5 bg-slate-800/90 border border-amber-300/20 rounded text-amber-200 font-bold">WASD/방향키</kbd> 주행</span>
             <span><kbd class="px-1 py-0.5 bg-slate-800/90 border border-emerald-300/20 rounded text-emerald-300 font-bold">Space</kbd> 부스터</span>
-            <span><kbd class="px-1 py-0.5 bg-slate-800/90 border border-amber-300/20 rounded text-amber-300 font-bold">Q/C/X</kbd> 깜빡이</span>
+            <span><kbd class="px-1 py-0.5 bg-slate-800/90 border border-amber-300/20 rounded text-amber-300 font-bold">Z/X/C</kbd> 깜빡이</span>
             <span><kbd class="px-1 py-0.5 bg-slate-800/90 border border-amber-300/20 rounded text-amber-300 font-bold">H</kbd> 경적</span>
             <span><kbd class="px-1 py-0.5 bg-slate-800/90 border border-emerald-300/20 rounded text-emerald-300 font-bold">E</kbd> 주유·EV·휴게소</span>
             <span><kbd class="px-1 py-0.5 bg-slate-800/90 border border-sky-300/20 rounded text-sky-300 font-bold">T</kbd> 시간대</span>
@@ -1221,6 +1221,27 @@ body:not(.mode-2d) #threeCanvas { display:block !important; visibility:visible; 
 
     <!-- OVERLAY 1: START & ROUTE SELECT SCREEN -->
     <div id="startOverlay" class="absolute inset-0 bg-slate-950/72 backdrop-blur-md flex flex-col justify-between p-6 z-20 pointer-events-auto">
+      <!-- 제작진 정보: 두 개의 독립 UI. 게임 시작 UI를 가리지 않도록 접기/펼치기 방식. -->
+      <div id="gameCreatorProfiles" class="grid grid-cols-1 md:grid-cols-2 gap-2 my-2 shrink-0" aria-label="제작진 프로필">
+        <details id="kevinCreatorProfile" class="rounded-xl border border-amber-400/50 bg-slate-950/90 p-3 text-slate-100 shadow-lg">
+          <summary class="cursor-pointer font-black text-amber-200">👑 케빈 · 🎮 제작자 정보</summary>
+          <div class="mt-2 text-xs leading-relaxed text-slate-200">
+            <p>🧑‍💻 <strong>이름:</strong> 케빈</p>
+            <p>🏆 <strong>역할:</strong> 전국 고속도로 게임 제작자</p>
+            <p>📝 <strong>설명:</strong> 🎮 게임 제작자 · 🚗 전국 고속도로 3D</p>
+          </div>
+        </details>
+        <details id="pastelCoCreatorProfile" class="rounded-xl border border-sky-400/50 bg-slate-950/90 p-3 text-slate-100 shadow-lg">
+          <summary class="cursor-pointer font-black text-sky-200">🎨 파스텔 · 🤝 부제작자 정보</summary>
+          <div class="mt-2 text-xs leading-relaxed text-slate-200">
+            <p>🌈 <strong>이름:</strong> 파스텔</p>
+            <p>🛠️ <strong>역할:</strong> 전국 고속도로 게임 부제작자</p>
+            <p>📋 <strong>이미지에 적힌 설명:</strong></p>
+            <p>💬 김라베 / 부제작자 / 디스코드 서버장</p>
+          </div>
+        </details>
+      </div>
+
       <div class="flex justify-between items-center border-b border-amber-300/20 pb-3.5 gap-3 flex-wrap">
         <div class="flex items-center gap-3">
           <div class="w-12 h-12 bg-gradient-to-br from-amber-400/20 to-sky-500/20 text-amber-200 rounded-2xl flex items-center justify-center border border-amber-300/40 text-2xl shadow-lg">
@@ -1231,7 +1252,7 @@ body:not(.mode-2d) #threeCanvas { display:block !important; visibility:visible; 
             <h1 class="text-lg md:text-2xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-white to-sky-300">
               전국 고속도로 3D 하이웨이
             </h1>
-            <p class="text-xs text-slate-300">노선별 도로명 & 시간대 자동 흐름 · 3D 럭셔리 차량 21종 · 야생동물 보호구역(45km/h) · 지역 랜드마크</p>
+            <p class="text-xs text-slate-300">노선별 도로명 & 시간대 자동 흐름 · 3D 럭셔리 차량 27종 · 야생동물 보호구역(45km/h) · 지역 랜드마크</p>
           </div>
         </div>
 
@@ -1246,7 +1267,7 @@ body:not(.mode-2d) #threeCanvas { display:block !important; visibility:visible; 
           </div>
 
           <button id="openCar3dShopBtn" class="cursor-pointer px-3 py-2 bg-gradient-to-r from-amber-400 to-yellow-500 hover:brightness-110 text-slate-950 font-black text-xs rounded-xl shadow-lg transition transform active:scale-95 flex items-center gap-1.5">
-            <i class="fa-solid fa-car-side"></i> 3D 차량 (21종)
+            <i class="fa-solid fa-car-side"></i> 3D 차량 (27종)
           </button>
           <button id="openRouletteStartBtn" type="button" class="cursor-pointer px-3 py-2 bg-gradient-to-r from-fuchsia-600 via-rose-500 to-amber-500 hover:brightness-110 text-white font-black text-xs rounded-xl shadow-lg transition transform active:scale-95 flex items-center gap-1.5">
             🎰 일일 룰렛 <span id="rouletteStartBadge" class="px-1.5 py-0.5 rounded-full bg-white/25 text-[9px]">1회</span>
@@ -1283,9 +1304,9 @@ body:not(.mode-2d) #threeCanvas { display:block !important; visibility:visible; 
           <p class="premium-sub">원하는 노선을 고르고, 차량을 준비하고, 새로운 고속도로 여행을 시작하세요.</p>
         </div>
         <div class="premium-facts" aria-label="게임 주요 콘텐츠">
-          <span><b>72</b> ROUTES</span>
+          <span><b>73</b> ROUTES</span>
           <span><b>3D</b> HIGHWAY</span>
-          <span><b>21</b> VEHICLES</span>
+          <span><b>22</b> VEHICLES</span>
         </div>
       </section>
       <div class="grid grid-cols-12 gap-4 py-2 items-start">
@@ -1958,10 +1979,10 @@ http.createServer(async(req,res)=&gt;{
       </div>
 
       <div id="fineRuleSummary" class="text-[11px] text-slate-300 mb-2 text-center">
-        무인 CCTV 속도위반 적발에 따라 <strong class="text-rose-300">과태료 20,000원</strong>을 납부해야 주행을 재개할 수 있습니다.
+        무인 CCTV 속도위반 적발에 따라 <strong class="text-rose-300">과태료 ${economy.formatKRW(charge)}</strong>을 납부해야 주행을 재개할 수 있습니다.
       </div>
       <div id="fineCrossRuleHint" class="text-[10px] text-slate-500 mb-3 text-center">
-        ※ 무인 CCTV 단속 = 과태료 20,000원 · 경찰 순찰차 현장 단속 = 범칙금 9,000원
+        ※ 속도 초과 구간에 따라 CCTV 과태료 / 경찰 범칙금 차등 부과
       </div>
 
       <div class="flex flex-col gap-2">
@@ -2443,6 +2464,8 @@ const ROUTE_DATA = [
   defineRoute('seoul_singapore', '서울 ➔ 싱가포르 (가상 국제 해상대교)', 4800, [['서울', 0], ['인천', 45], ['서해 해상대교', 260], ['중국 동부 연결구간', 1100], ['광저우', 1900], ['난닝', 2700], ['하노이 인근 연결구간', 3300], ['방콕', 3950], ['쿠알라룸푸르', 4550], ['싱가포르', 4800]], 260),
   defineRoute('seoul_vladivostok', '서울 ➔ 블라디보스토크 (가상 국제 해상대교)', 1050, [['서울', 0], ['춘천', 110], ['속초', 205], ['동해안 해상 연결구간', 360], ['동해 해상대교 1구간', 570], ['동해 해상대교 2구간', 780], ['러시아 연안 연결구간', 930], ['블라디보스토크', 1050]], 180),
   defineRoute('seoul_jakarta', '서울 ➔ 자카르타 (가상 동남아시아 종단 국제고속도로)', 5600, [['서울', 0], ['인천 국제항', 65], ['서해 해상대교 진입', 260], ['중국 산둥 연결구간', 720], ['상하이', 1250], ['푸저우', 1850], ['광저우', 2450], ['난닝', 3050], ['하노이', 3500], ['방콕', 4200], ['쿠알라룸푸르', 5050], ['말라카 해상 연결구간', 5300], ['수마트라 연결구간', 5450], ['자카르타', 5600]], 260),
+  // 게임 전용 가상 국제 도로 노선. 거리와 연결 구간은 실제 도로망을 뜻하지 않습니다.
+  defineRoute('seoul_tehran', '서울 ➔ 테헤란 (이란 · 가상 국제고속도로)', 7800, [['서울', 0], ['인천', 65], ['가상 서해 연결구간', 260], ['베이징', 1050], ['시안', 1700], ['란저우', 2300], ['우루무치', 3150], ['중앙아시아 연결구간', 3900], ['알마티', 4550], ['타슈켄트', 5250], ['사마르칸트', 5550], ['아시가바트', 6350], ['이란 국경 연결구간', 6900], ['마슈하드', 7200], ['테헤란', 7800]]),
   defineRoute('seoul_newdelhi', '서울 ➔ 뉴델리 (가상 중앙아시아·남아시아 횡단 국제고속도로)', 5100, [['서울', 0], ['인천 국제항', 65], ['서해 해상대교 진입', 260], ['중국 산둥 연결구간', 720], ['베이징', 1050], ['시안', 1650], ['란저우', 2200], ['우루무치', 3050], ['카슈가르', 3650], ['카라코람 산악 연결구간', 4150], ['이슬라마바드', 4550], ['라호르', 4850], ['뉴델리', 5100]], 260)
 ];
 </script>
@@ -2523,7 +2546,7 @@ function getCarSkill(car) {
   return CAR_SKILL_DEFINITIONS[getCarSkillType(car)] || CAR_SKILL_DEFINITIONS.standard;
 }
 
-CAR_DATABASE.sort((a, b) => b.maxSpeed - a.maxSpeed);
+CAR_DATABASE.sort((a, b) => Number(a.price || a.priceKRW || 0) - Number(b.price || b.priceKRW || 0));
 
 // ----------------------------------------------------------------------------
 // 2. 플레이어 프로필 · 주행기록판 · 업적 · 칭호 · 월별 통계
@@ -3383,7 +3406,7 @@ function renderCarDex() {
     card.className = `rounded-xl border p-3.5 ${owned ? 'border-cyan-500/40 bg-slate-900/90' : 'border-slate-800 bg-slate-900/50 opacity-80'}`;
     card.innerHTML = `
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5"><div class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-lg" style="color:${car.color}"><i class="fa-solid ${car.icon}"></i></div><div><div class="font-black text-sm text-white">${car.name}</div><div class="text-[10px] text-slate-400">${car.isElectric ? '⚡ 전기차' : '⛽ 내연기관'}</div></div></div>
+        <div class="flex items-center gap-2.5"><div class="w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-lg" style="color:${car.color}"><i class="fa-solid ${car.icon}"></i></div><div><div class="font-black text-sm text-white">${car.name}${['k_ferrari_sf90','k_lamborghini_revuelto','k_mclaren_p1','k_porsche_918','k_koenigsegg_jesko'].includes(car.id) ? ' ✨NEW' : ''}</div><div class="text-[10px] text-slate-400">${car.isElectric ? '⚡ 전기차' : '⛽ 내연기관'}</div></div></div>
         <span class="px-2 py-0.5 rounded text-[10px] font-bold ${owned ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'}">${owned ? '보유중' : '미보유'}</span>
       </div>
       <div class="grid grid-cols-2 gap-2 mt-3">
@@ -3433,7 +3456,7 @@ function renderGarageGrid() {
   const catalog3D = window.Highway3D?.CARS_3D_CATALOG || [];
   const catalog3DIds = new Set(catalog3D.map((c) => c.id));
   const list = CAR_DATABASE.filter((c) => c.is3DCar || catalog3DIds.has(c.id));
-  const displayCars = list.length ? list : CAR_DATABASE;
+  const displayCars = [...(list.length ? list : CAR_DATABASE)].sort((a, b) => Number(a.priceKRW ?? a.price ?? 0) - Number(b.priceKRW ?? b.price ?? 0));
 
   grid.innerHTML = displayCars.map((car) => {
     const owned = unlockedCars.includes(car.id) || Number(car.price || 0) === 0;
@@ -4599,7 +4622,7 @@ window.HighwayBridge = {
     cars.forEach((c) => {
       if (!CAR_DATABASE.some((e) => e.id === c.id)) CAR_DATABASE.push({ ...c, is3DCar: true });
     });
-    CAR_DATABASE.sort((a, b) => b.maxSpeed - a.maxSpeed);
+    CAR_DATABASE.sort((a, b) => Number(a.price || a.priceKRW || 0) - Number(b.price || b.priceKRW || 0));
     renderGarageGrid();
     updateCoinsUI();
   },
@@ -5587,7 +5610,81 @@ const AchSystem = (() => {
       coinMultiplier: 2.9,
       hasMagnet: true
     }
+    ,{
+      id: 'k_chevrolet_camaro',
+      name: '쉐보레 카마로 스포츠카',
+      style: 'supercar',
+      priceKRW: 8500000,
+      priceCoins: 8500,
+      color: '#f59e0b',
+      accent: '#111827',
+      maxSpeed: 315,
+      accel: 172,
+      lives: 6,
+      engineLabel: '카마로 V8 스포츠 엔진 (게임 설정)',
+      isElectric: false,
+      icon: 'fa-car-side',
+      desc: '🟡 카마로 스타일의 낮고 넓은 3D 스포츠 쿠페 · 검정 보닛 포인트 · 강력한 가속',
+      perkText: '🏁 스포츠카 · 💵 주행 수익 증가 · ❤️ 내구도 6',
+      moneyMult: 2.8,
+      coinBonus: 18,
+      coinMultiplier: 1.8
+    },
+    {
+      id: 'k_ferrari_sf90', name: '페라리 SF90 스트라달레', style: 'supercar',
+      priceKRW: 45000000, priceCoins: 45000,
+      color: '#dc2626', accent: '#111827', maxSpeed: 350, accel: 225, lives: 10,
+      engineLabel: 'SF90 하이브리드 (게임 설정)', isElectric: false, icon: 'fa-car-side',
+      desc: '💎 신규 초고가 프리미엄 차량 · 전용 색상과 3D 차체 스타일 · 게임용 성능',
+      perkText: '💰 차량 가격에 따른 주행 현금 수익 증가 · ❤️ 내구도 10',
+      coinBonus: 65, coinMultiplier: 3.5, hasMagnet: true
+    },
+    {
+      id: 'k_lamborghini_revuelto', name: '람보르기니 레부엘토', style: 'hypercar',
+      priceKRW: 65000000, priceCoins: 65000,
+      color: '#a3e635', accent: '#171717', maxSpeed: 365, accel: 240, lives: 11,
+      engineLabel: 'V12 하이브리드 (게임 설정)', isElectric: false, icon: 'fa-gauge-high',
+      desc: '💎 신규 초고가 프리미엄 차량 · 전용 색상과 3D 차체 스타일 · 게임용 성능',
+      perkText: '💰 차량 가격에 따른 주행 현금 수익 증가 · ❤️ 내구도 11',
+      coinBonus: 80, coinMultiplier: 3.8, hasMagnet: true
+    },
+    {
+      id: 'k_mclaren_p1', name: '맥라렌 P1', style: 'hypercar',
+      priceKRW: 90000000, priceCoins: 90000,
+      color: '#f97316', accent: '#111827', maxSpeed: 375, accel: 255, lives: 11,
+      engineLabel: 'P1 하이브리드 (게임 설정)', isElectric: false, icon: 'fa-car-side',
+      desc: '💎 신규 초고가 프리미엄 차량 · 전용 색상과 3D 차체 스타일 · 게임용 성능',
+      perkText: '💰 차량 가격에 따른 주행 현금 수익 증가 · ❤️ 내구도 11',
+      coinBonus: 95, coinMultiplier: 4.0, hasMagnet: true
+    },
+    {
+      id: 'k_porsche_918', name: '포르쉐 918 스파이더', style: 'roadster',
+      priceKRW: 125000000, priceCoins: 125000,
+      color: '#e2e8f0', accent: '#1e293b', maxSpeed: 385, accel: 265, lives: 12,
+      engineLabel: '918 하이브리드 (게임 설정)', isElectric: false, icon: 'fa-car',
+      desc: '💎 신규 초고가 프리미엄 차량 · 전용 색상과 3D 차체 스타일 · 게임용 성능',
+      perkText: '💰 차량 가격에 따른 주행 현금 수익 증가 · ❤️ 내구도 12',
+      coinBonus: 110, coinMultiplier: 4.2, hasMagnet: true
+    },
+    {
+      id: 'k_koenigsegg_jesko', name: '코닉세그 예스코', style: 'hypercar',
+      priceKRW: 300000000, priceCoins: 300000,
+      color: '#38bdf8', accent: '#0f172a', maxSpeed: 420, accel: 290, lives: 13,
+      engineLabel: 'Jesko 트윈터보 (게임 설정)', isElectric: false, icon: 'fa-gauge-high',
+      desc: '💎 신규 초고가 프리미엄 차량 · 전용 색상과 3D 차체 스타일 · 게임용 성능',
+      perkText: '💰 차량 가격에 따른 주행 현금 수익 증가 · ❤️ 내구도 13',
+      coinBonus: 150, coinMultiplier: 4.8, hasMagnet: true
+    }
   ]);
+
+  // 실제 현금 판매가격을 기준으로 주행 수익 배율 계산 (동일 가격 = 동일 배율).
+  // 가격이 높아질수록 배율이 증가하며, 무료 차량은 1.05배입니다.
+  const CAR_EARNING_MULTIPLIERS = new Map(
+    CARS_3D_CATALOG.map((car) => [car.id,
+      Number((1.05 + Math.log10(1 + Math.max(0, car.priceKRW) / 100000) * 0.8).toFixed(2))
+    ])
+  );
+
 
   // --------------------------------------------------------------------------
   // 2-B. 고속도로 AI 특수 교통 차량 카탈로그 (구급/소방/장례/고속버스/선거홍보차)
@@ -6117,6 +6214,7 @@ const AchSystem = (() => {
 
   Highway3D.CONFIG = CONFIG;
   Highway3D.CARS_3D_CATALOG = CARS_3D_CATALOG;
+  Highway3D.CAR_EARNING_MULTIPLIERS = CAR_EARNING_MULTIPLIERS;
   Highway3D.SPECIAL_TRAFFIC_CATALOG = SPECIAL_TRAFFIC_CATALOG;
   Highway3D.AI_DUEL_TIERS = AI_DUEL_TIERS;
   Highway3D.resolveCarStyle = resolveCarStyle;
@@ -10285,7 +10383,7 @@ const AchSystem = (() => {
         [0, OPP_CENTER_X].forEach((cx) => {
           const innerArch = new THREE.Mesh(archGeo, innerWallMat);
           innerArch.position.set(cx, 0.05, 0);
-          const outerShell = new THREE.Mesh(outerShellGeo, this.mats.hill);
+          const outerShell = new THREE.Mesh(outerShellGeo, portalMat);
           outerShell.position.set(cx, 0.25, 0);
           tunnelGroup.add(innerArch, outerShell);
 
@@ -10314,18 +10412,10 @@ const AchSystem = (() => {
           });
         });
 
-        // 터널 중앙부 두 굴 사이 콘크리트 격벽 및 상단 산악 지붕 능선
+        // 터널 안쪽 산 지형 제거: 중앙 격벽만 유지하고 산악 메시를 생성하지 않습니다.
         const centerWall = new THREE.Mesh(new THREE.BoxGeometry(2.4, 13.6, TUNNEL_LEN + 2.4), portalDarkMat);
         centerWall.position.set(OPP_CENTER_X / 2, 6.8, 0);
-        const mountainCap = new THREE.Mesh(new THREE.BoxGeometry(58, 9.5, TUNNEL_LEN - 2), this.mats.hill);
-        mountainCap.position.set(OPP_CENTER_X / 2, 15.8, 0);
-        const mountainSlopeL = new THREE.Mesh(new THREE.ConeGeometry(28, 30, 6), this.mats.hill);
-        mountainSlopeL.position.set(OPP_CENTER_X - 24, 14, 0);
-        mountainSlopeL.scale.set(1.1, 1.0, 3.1);
-        const mountainSlopeR = new THREE.Mesh(new THREE.ConeGeometry(28, 30, 6), this.mats.hill);
-        mountainSlopeR.position.set(24, 14, 0);
-        mountainSlopeR.scale.set(1.1, 1.0, 3.1);
-        tunnelGroup.add(centerWall, mountainCap, mountainSlopeL, mountainSlopeR);
+        tunnelGroup.add(centerWall);
 
         // 터널 입구 대형 안내 표지판 (본선 정면 + 반대편 정면)
         const signFrameMain = new THREE.Mesh(new THREE.BoxGeometry(11.6, 2.95, 0.32), sharedDarkTrimMat);
@@ -10543,7 +10633,7 @@ const AchSystem = (() => {
 
   function boot(THREE, addons) {
     const { RoomEnvironment, EffectComposer, RenderPass, UnrealBloomPass, ShaderPass, OutputPass } = addons;
-    const { CONFIG, CARS_3D_CATALOG, SPECIAL_TRAFFIC_CATALOG, AI_DUEL_TIERS, resolveCarStyle, EconomyRepository, HighwayAudio3D, createBuilders } = Highway3D;
+    const { CONFIG, CARS_3D_CATALOG, CAR_EARNING_MULTIPLIERS, SPECIAL_TRAFFIC_CATALOG, AI_DUEL_TIERS, resolveCarStyle, EconomyRepository, HighwayAudio3D, createBuilders } = Highway3D;
     const { LANE_X, WIDTH: ROAD_WIDTH, CHUNK_LEN, NUM_CHUNKS, ZONE_PATTERN } = CONFIG.ROAD;
 
     const threeCanvas = document.getElementById('threeCanvas');
@@ -10791,6 +10881,73 @@ const AchSystem = (() => {
       return { mesh: m, active: false, lane: 0, x: 0, z: -200 };
     });
 
+    // 도로 잭팟: 일반 코인과 별도 메시, 코인 재배치 시도마다 0.1% 확률로 출현.
+    const ROAD_JACKPOT_CHANCE = 0.001;
+    const roadJackpot = { active: false, x: 0, z: -400 };
+    const jackpotGroup = new THREE.Group();
+    const jackpotMat = new THREE.MeshStandardMaterial({ color: '#f59e0b', emissive: '#facc15', emissiveIntensity: 1.7, metalness: 0.7, roughness: 0.2 });
+    const jackpotCore = new THREE.Mesh(new THREE.OctahedronGeometry(1.05, 0), jackpotMat);
+    jackpotGroup.add(jackpotCore);
+    const jackpotRing = new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.11, 8, 32), new THREE.MeshBasicMaterial({ color: '#fef08a' }));
+    jackpotGroup.add(jackpotRing);
+    jackpotGroup.visible = false;
+    scene.add(jackpotGroup);
+    function trySpawnRoadJackpot() {
+      if (roadJackpot.active || Math.random() >= ROAD_JACKPOT_CHANCE) return;
+      roadJackpot.active = true;
+      roadJackpot.x = LANE_X[Math.floor(Math.random() * LANE_X.length)];
+      roadJackpot.z = -350 - Math.random() * 150;
+      jackpotGroup.position.set(roadJackpot.x, 1.65, roadJackpot.z);
+      jackpotGroup.visible = true;
+    }
+
+    // 희귀 프리미엄 견인차: 별도 3D 모델. 화면에 실제 보일 때 단 한 번 보상.
+    const rareTow = { active: false, awarded: false, x: 0, z: -400, distance: 0 };
+    const towGroup = new THREE.Group();
+    const towGold = new THREE.MeshStandardMaterial({ color: '#d4af37', metalness: 0.92, roughness: 0.18 });
+    const towBlack = new THREE.MeshStandardMaterial({ color: '#101827', metalness: 0.58, roughness: 0.3 });
+    const towGlass = new THREE.MeshStandardMaterial({ color: '#38bdf8', metalness: 0.65, roughness: 0.12 });
+    const towChrome = new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.98, roughness: 0.12 });
+    function towBox(w, h, d, x, y, z, mat) {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      mesh.position.set(x, y, z);
+      towGroup.add(mesh);
+      return mesh;
+    }
+    towBox(2.5, 0.42, 8.2, 0, 0.85, 0, towBlack); // 차대
+    towBox(2.35, 1.7, 2.5, 0, 1.88, -2.5, towGold); // 고급 운전석
+    towBox(2.04, 0.92, 0.09, 0, 2.12, -3.79, towGlass); // 앞유리
+    towBox(2.45, 0.2, 4.9, 0, 1.15, 1.25, towChrome); // 견인 적재판
+    towBox(2.0, 0.14, 3.2, 0, 1.7, 1.05, towGold); // 유압 리프트
+    const boom = towBox(0.35, 0.36, 4.4, 0, 2.52, 0.25, towChrome);
+    boom.rotation.x = -0.28;
+    towBox(0.9, 0.7, 0.75, 0, 2.08, -0.75, towBlack); // 윈치
+    towBox(1.55, 0.16, 0.22, 0, 3.15, -2.6, towChrome); // 경광등 받침
+    const amber = new THREE.MeshStandardMaterial({ color: '#fbbf24', emissive: '#f59e0b', emissiveIntensity: 2 });
+    towBox(0.65, 0.26, 0.28, -0.5, 3.3, -2.6, amber);
+    towBox(0.65, 0.26, 0.28, 0.5, 3.3, -2.6, amber);
+    const tireMat = new THREE.MeshStandardMaterial({ color: '#09090b', roughness: 0.9 });
+    [-1.27, 1.27].forEach((side) => {
+      [-2.55, 1.25, 2.85].forEach((z) => {
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.63, 0.63, 0.35, 16), tireMat);
+        wheel.rotation.z = Math.PI / 2;
+        wheel.position.set(side, 0.65, z);
+        towGroup.add(wheel);
+      });
+    });
+    towGroup.visible = false;
+    scene.add(towGroup);
+    const towProjected = new THREE.Vector3();
+    function spawnRareTow() {
+      if (rareTow.active || Math.random() >= 0.01) return; // 3km 단위로 1% 등장 시도
+      rareTow.active = true;
+      rareTow.awarded = false;
+      rareTow.x = LANE_X[Math.floor(Math.random() * LANE_X.length)];
+      rareTow.z = -240 - Math.random() * 110;
+      towGroup.position.set(rareTow.x, 0, rareTow.z);
+      towGroup.visible = true;
+    }
+
     // ------------------------------------------------------------------------
     // 3. 중앙 런타임 상태 (Single State Store)
     // ------------------------------------------------------------------------
@@ -11022,7 +11179,7 @@ const AchSystem = (() => {
 
       update(rawDt, speedNorm) {
         const targetFov = state.cameraMode === 'cockpit'
-          ? (state.boosting ? 76 : 68)
+          ? (state.boosting ? 94 : 86)
           : (state.boosting ? 75 : 61 + speedNorm * 6);
         camera.fov = THREE.MathUtils.damp(camera.fov, targetFov, 5, rawDt);
         camera.updateProjectionMatrix();
@@ -11039,9 +11196,9 @@ const AchSystem = (() => {
           camera.lookAt(_camLookAt);
         } else if (state.cameraMode === 'cockpit') {
           const baseY = state.playerCarRoot?.userData?.cockpitGroup?.position?.y ?? 0.93;
-          const eyeY = baseY + 0.36;
-          camera.position.set(state.playerX - 0.36 + shakeX * 0.25, eyeY + shakeY * 0.2, 0.14);
-          camera.lookAt(state.playerX - 0.25 + state.steerAngle * 2.2, eyeY - 0.08, -45);
+          const eyeY = baseY + 0.72;
+          camera.position.set(state.playerX - 0.36 + shakeX * 0.25, eyeY + shakeY * 0.2, -0.48);
+          camera.lookAt(state.playerX - 0.25 + state.steerAngle * 2.2, eyeY - 0.18, -65);
         } else if (state.cameraMode === 'hood') {
           const baseY = state.playerCarRoot?.userData?.cockpitGroup?.position?.y ?? 0.93;
           camera.position.set(state.playerX + shakeX * 0.3, baseY + 0.58 + shakeY * 0.25, -0.85);
@@ -11132,7 +11289,7 @@ const AchSystem = (() => {
         ...bridgeCar,
         style: resolved.style,
         engineLabel: resolved.engineLabel || (bridgeCar.isElectric ? 'Dual Motor EV' : 'V6 Turbo'),
-        moneyMult: resolved.moneyMult || 1.1
+        moneyMult: CAR_EARNING_MULTIPLIERS.get(resolved.id) ?? resolved.moneyMult ?? 1.1
       };
       state.maxSpeed = Math.max(190, upgradeStats.maxSpeed || resolved.maxSpeed);
       state.accel = Math.max(68, upgradeStats.accel || resolved.accel);
@@ -11152,6 +11309,16 @@ const AchSystem = (() => {
     //    - 속도위반: CCTV 과태료 2만원 / 경찰 범칙금 9천원
     //    - 황색실선(중앙선) 침범: CCTV 과태료 7만원 / 경찰 범칙금 6만원
     // ------------------------------------------------------------------------
+    // 게임 전용 속도 초과 구간별 과태료 / 범칙금 (km/h 초과분).
+    // 80km/h 정확히 초과는 51~80 구간, 80 초과부터 최상위 구간.
+    function getSpeedingCharge(actualSpeed, limitSpeed, type) {
+      const over = Math.max(0, Math.ceil(actualSpeed - limitSpeed));
+      if (over < 10) return 0;
+      const index = over <= 10 ? 0 : over <= 30 ? 1 : over <= 50 ? 2 : over <= 80 ? 3 : 4;
+      const fines = [50000, 80000, 120000, 170000, 220000];
+      const penalties = [20000, 70000, 110000, 160000, 200000];
+      return (type === 'fine' ? fines : penalties)[index];
+    }
     const EnforcementController = {
       openNotice(sourceType, actualSpeed, limitSpeed, locationName) {
         if (state.pausedByModal) return;
@@ -11200,6 +11367,7 @@ const AchSystem = (() => {
           }
         } else {
           const isCCTV = sourceType === 'cctv';
+          const charge = getSpeedingCharge(actualSpeed, limitSpeed, isCCTV ? 'fine' : 'penalty');
           set('fineSourceIcon', isCCTV ? '📷' : '🚔');
           set('fineModalTitle', isCCTV ? '경찰 CCTV 속도위반 과태료 고지서' : '경찰 순찰대 속도위반 범칙금 고지서');
           set('fineCamId', isCCTV ? 'CAM-01 · 무인 과속단속 CCTV (과태료)' : 'PATROL-07 · 고속도로 순찰대 현장 단속 (범칙금)');
@@ -11216,19 +11384,19 @@ const AchSystem = (() => {
           const summaryEl = document.getElementById('fineRuleSummary');
           if (summaryEl) {
             summaryEl.innerHTML = isCCTV
-              ? '무인 CCTV 속도위반 적발에 따라 <strong class="text-rose-300">과태료 20,000원</strong>을 납부해야 주행을 재개할 수 있습니다.'
-              : '경찰 순찰차 현장 단속 적발에 따라 <strong class="text-amber-300">범칙금 9,000원</strong>을 납부해야 주행을 재개할 수 있습니다.';
+              ? `무인 CCTV 속도위반 적발에 따라 <strong class="text-rose-300">과태료 ${economy.formatKRW(charge)}</strong>을 납부해야 주행을 재개할 수 있습니다.`
+              : `경찰 순찰차 현장 단속 적발에 따라 <strong class="text-amber-300">범칙금 ${economy.formatKRW(charge)}</strong>을 납부해야 주행을 재개할 수 있습니다.`;
           }
           const hintEl = document.getElementById('fineCrossRuleHint');
-          if (hintEl) hintEl.textContent = '※ 속도위반: CCTV 과태료 20,000원 · 순찰차 범칙금 9,000원 | 황색실선 침범: 과태료 70,000원 · 범칙금 60,000원';
+          if (hintEl) hintEl.textContent = '※ 속도초과 10 / 11~30 / 31~50 / 51~80 / 80초과 km/h: 과태료 5/8/12/17/22만원 · 범칙금 2/7/11/16/20만원 | 황색실선 침범: 과태료 7만원 · 범칙금 6만원';
           const fineBtn = document.getElementById('payFine20kBtn');
           const penBtn = document.getElementById('payPenalty9kBtn');
           if (fineBtn) {
-            fineBtn.innerHTML = '<span>💳 CCTV 과태료 납부하기</span><span class="font-arcade text-sm mt-0.5">20,000원</span>';
+            fineBtn.innerHTML = `<span>💳 CCTV 과태료 납부하기</span><span class="font-arcade text-sm mt-0.5">${economy.formatKRW(charge)}</span>`;
             fineBtn.classList.toggle('hidden', !isCCTV);
           }
           if (penBtn) {
-            penBtn.innerHTML = '<span>👮 경찰 범칙금 납부하기</span><span class="font-arcade text-sm mt-0.5">9,000원</span>';
+            penBtn.innerHTML = `<span>👮 경찰 범칙금 납부하기</span><span class="font-arcade text-sm mt-0.5">${economy.formatKRW(charge)}</span>`;
             penBtn.classList.toggle('hidden', isCCTV);
           }
         }
@@ -11242,10 +11410,10 @@ const AchSystem = (() => {
         const isYellow = ctxType === 'yellow_cctv' || ctxType === 'yellow_police';
         const amount = isYellow
           ? (type === 'fine' ? CONFIG.ECONOMY.YELLOW_LINE_FINE_KRW : CONFIG.ECONOMY.YELLOW_LINE_PENALTY_KRW)
-          : (type === 'fine' ? CONFIG.ECONOMY.SPEEDING_FINE_KRW : CONFIG.ECONOMY.SPEEDING_PENALTY_KRW);
+          : getSpeedingCharge(state.fineContext?.actualSpeed ?? 0, state.fineContext?.limitSpeed ?? 0, type);
         const label = isYellow
           ? (type === 'fine' ? `황색실선 침범 과태료 ${economy.formatKRW(amount)}` : `황색실선 침범 범칙금 ${economy.formatKRW(amount)}`)
-          : (type === 'fine' ? '과태료 20,000원' : '범칙금 9,000원');
+          : (type === 'fine' ? `과태료 ${economy.formatKRW(amount)}` : `범칙금 ${economy.formatKRW(amount)}`);
 
         economy.forceDeduct(amount);
         const modal = document.getElementById('trafficFineModal');
@@ -11547,16 +11715,21 @@ const AchSystem = (() => {
       },
 
       spawnFromICEntry() {
-        if (!state.icEntry.active || state.icEntry.z < -280 || state.icEntry.z > -10) return;
+        if (!state.icEntry.active || state.icEntry.z < -390 || state.icEntry.z > -175) return; // 진입구가 충분히 먼 전방에 있을 때만 생성
         // IC 입구가 IC 출구와 너무 가깝지 않은지 안전 검증 (출구에서 진입하는 현상 방지)
         if (state.icExit.active && Math.abs(state.icEntry.z - state.icExit.z) < 120) return;
         // 화면 밖 또는 멀리 있는 AI 차량 1대를 선택해 IC 입구 램프에서 실제로 진입시킴
-        const cand = state.aiCars.find((a) => !a.isPolice && a.spec.style !== 'wide_bus' && a.mode === 'highway' && (a.active === false || a.z < -340 || a.z > 25));
+        const cand = state.aiCars.find((a) => !a.isPolice && a.spec.style !== 'wide_bus' && a.mode === 'highway' && (a.active === false || a.z < -340));
         if (!cand) return;
         const alreadyNear = state.aiCars.some((o) => o !== cand && o.mode === 'entering' && o.entryProgress < 0.55);
         if (alreadyNear) return;
         const mergeClear = state.aiCars.every((o) => o === cand || o.active === false || o.mode !== 'highway' || o.targetLane !== 3 || Math.abs(o.z - (state.icEntry.z - 14)) > 26);
         if (!mergeClear) return;
+        // 본선 합류 예상 위치에 플레이어 또는 다른 차량이 가까우면 진입을 취소합니다.
+        const mergeZ = state.icEntry.z - 22;
+        if (Math.abs(mergeZ) < 115 && Math.abs(state.playerX - LANE_X[3]) < 5.5) return;
+        if (state.aiCars.some((o) => o !== cand && o.active !== false &&
+            Math.abs(o.z - mergeZ) < 48 && Math.abs(o.x - LANE_X[3]) < 5)) return;
         cand.active = true;
         cand.mesh.visible = true;
         cand.mode = 'entering';
@@ -11567,7 +11740,7 @@ const AchSystem = (() => {
         cand.preBlinkTimer = 0;
         cand.blinkDir = -1; // 좌측 깜빡이 켜고 고속도로 본선으로 합류!
         cand.x = 24.8;
-        cand.z = state.icEntry.z + 34;
+        cand.z = state.icEntry.z + 34; // 화면 밖 원거리 램프에서만 진입 시작
         cand.speed = Math.max(76, cand.cruiseSpeed * 0.85);
         cand.nearMissed = false;
         cand.mesh.position.set(cand.x, 0, cand.z);
@@ -11811,6 +11984,19 @@ const AchSystem = (() => {
             const constructionAhead = state.construction.active && ai.targetLane === state.construction.lane && ai.z > state.construction.z - 32 && ai.z < state.construction.z + 65;
             let desired = Math.min(ai.cruiseSpeed, jamSpeedCap);
             ai.braking = false;
+            // 플레이어 방향지시등을 인식한 AI: 합류하려는 옆 차로에서 뒤쪽 차량이 감속해 공간을 양보.
+            const playerSignalLane = state.blinkerMode === 'left'
+              ? LANE_X.findIndex((x) => x < state.playerX - 1.2 && x >= state.playerX - 6.5)
+              : state.blinkerMode === 'right'
+                ? LANE_X.findIndex((x) => x > state.playerX + 1.2 && x <= state.playerX + 6.5)
+                : -1;
+            const playerWantsThisLane = playerSignalLane >= 0 &&
+              Math.abs(ai.x - LANE_X[playerSignalLane]) < 2.5;
+            if (playerWantsThisLane && ai.z > 0 && ai.z < 38 && state.speed > 12) {
+              desired = Math.min(desired, Math.max(22, state.speed * 0.72));
+              ai.braking = true;
+              ai.laneTimer = Math.max(ai.laneTimer, 2.0);
+            }
             if (frontGap < 26 || constructionAhead) {
               desired = Math.min(desired, constructionAhead ? 32 : Math.max(22, frontSpeed - 8));
               ai.braking = true;
@@ -11826,7 +12012,7 @@ const AchSystem = (() => {
                   if (clear) {
                     ai.blinkDir = cand > ai.lane ? 1 : -1;
                     ai.pendingLane = cand;
-                    ai.preBlinkTimer = constructionAhead ? 0.25 : 0.65;
+                    ai.preBlinkTimer = constructionAhead ? 0.8 : 1.2;
                     ai.laneTimer = 2.8 + Math.random() * 2;
                     break;
                   }
@@ -11839,10 +12025,10 @@ const AchSystem = (() => {
               const cand = options[Math.floor(Math.random() * options.length)];
               if (cand !== undefined) {
                 const clear = state.aiCars.every((o) => o === ai || o.active === false || o.mode !== 'highway' || o.targetLane !== cand || Math.abs(o.z - ai.z) > 24);
-                if (clear && Math.abs(LANE_X[cand] - state.playerX) > 2.2) {
+                if (clear && !(Math.abs(LANE_X[cand] - state.playerX) < 3.5 && Math.abs(ai.z) < 42)) {
                   ai.blinkDir = cand > ai.lane ? 1 : -1;
                   ai.pendingLane = cand;
-                  ai.preBlinkTimer = 0.7;
+                  ai.preBlinkTimer = 1.2; // 차선 변경 전 방향지시등 충분히 점멸
                 }
               }
             }
@@ -12097,7 +12283,7 @@ const AchSystem = (() => {
         if (state.active && state.oppIcEntry.active) {
           state.oppIcEntry.spawnCooldown = Math.max(0, state.oppIcEntry.spawnCooldown - dt);
           const oppEntryAwayFromExit = !state.oppIcExit.active || Math.abs(state.oppIcEntry.z - state.oppIcExit.z) > 120;
-          if (oppEntryAwayFromExit && state.oppIcEntry.spawnCooldown <= 0 && state.oppIcEntry.z < -35 && state.oppIcEntry.z > -390) {
+          if (oppEntryAwayFromExit && state.oppIcEntry.spawnCooldown <= 0 && state.oppIcEntry.z < -175 && state.oppIcEntry.z > -390) {
             const candidate = state.oppositeAiCars.find((o) =>
               o.active && o.mode === 'highway' && !o.isPolice && o.spec.style !== 'wide_bus' && o.z < -340
             );
@@ -12105,7 +12291,11 @@ const AchSystem = (() => {
             const lane0Clear = state.oppositeAiCars.every((o) =>
               !o.active || o === candidate || o.mode !== 'highway' || o.targetLane !== 0 || Math.abs(o.z - (state.oppIcEntry.z + 14)) > 34
             );
-            if (candidate && !alreadyEntering && lane0Clear) {
+            const oppMergeZ = state.oppIcEntry.z + 22;
+            const oppMergeSafe = state.oppositeAiCars.every((o) =>
+              o === candidate || !o.active || Math.abs(o.z - oppMergeZ) > 48 || Math.abs(o.x - OPP_LANE_X[0]) > 5
+            );
+            if (candidate && !alreadyEntering && lane0Clear && oppMergeSafe) {
               state.oppIcEntry.spawnCooldown = 3.2;
               candidate.mode = 'entering';
               candidate.entryProgress = 0;
@@ -12894,6 +13084,12 @@ const AchSystem = (() => {
 
       TrafficAIController.spawnInitial();
       OppositeTrafficController.spawnInitial();
+      roadJackpot.active = false;
+      jackpotGroup.visible = false;
+      rareTow.active = false;
+      rareTow.awarded = false;
+      rareTow.distance = 0;
+      towGroup.visible = false;
       coinPool.forEach((c, idx) => {
         c.active = true;
         c.lane = idx % 4;
@@ -12915,7 +13111,7 @@ const AchSystem = (() => {
         const equippedId = global.HighwayBridge ? global.HighwayBridge.getEquippedCarId() : 'k_sedan';
         syncEconomyUI();
 
-        grid.innerHTML = CARS_3D_CATALOG.map((car) => {
+        grid.innerHTML = [...CARS_3D_CATALOG].sort((a, b) => a.priceKRW - b.priceKRW).map((car) => {
           const owned = car.priceKRW === 0 || unlocked.includes(car.id);
           const equipped = equippedId === car.id;
           const selected = showroom.selectedCarId === car.id;
@@ -12933,6 +13129,7 @@ const AchSystem = (() => {
                 ${equipped ? '<span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[10px] shrink-0">장착중</span>' : owned ? '<span class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold text-[10px] shrink-0">보유</span>' : ''}
               </div>
               <div class="text-[10px] text-slate-400 mt-1.5">${car.perkText}</div>
+              <div class="text-[11px] text-emerald-300 font-black mt-1">💵 주행 현금 수익 ×${(CAR_EARNING_MULTIPLIERS.get(car.id) ?? 1).toFixed(2)} (차량 가격 반영)</div>
               <div class="mt-2 flex gap-1.5">
                 ${equipped
                   ? '<button type="button" disabled class="flex-1 py-1.5 rounded-lg bg-slate-800 text-slate-400 font-bold text-[11px]">현재 탑승 중</button>'
@@ -13323,7 +13520,7 @@ const AchSystem = (() => {
             DriveWeatherController.cycle();
           } else if (k === 'g') {
             SeasonController.cycle();
-          } else if (k === 'q') {
+          } else if (k === 'z') {
             setBlinker('left');
           } else if (k === 'c') {
             setBlinker('right');
@@ -14522,7 +14719,7 @@ const AchSystem = (() => {
         maxSpeed: c.maxSpeed,
         accel: c.accel,
         lives: c.lives,
-        perkText: `${c.perkText} · ₩${economy.formatKRW(c.priceKRW)}`,
+        perkText: `${c.perkText} · 💵 주행 현금 수익 ×${(CAR_EARNING_MULTIPLIERS.get(c.id) ?? 1).toFixed(2)} · ₩${economy.formatKRW(c.priceKRW)}`,
         icon: c.icon,
         coinBonus: c.coinBonus,
         coinMultiplier: c.coinMultiplier,
@@ -15461,7 +15658,7 @@ const AchSystem = (() => {
         }
       }
 
-      economy.earnByDistance(kmGained, state.speed, (state.playerCarSpec.moneyMult || 1.0));
+      economy.earnByDistance(kmGained, state.speed, CAR_EARNING_MULTIPLIERS.get(state.playerCarSpec.id) ?? state.playerCarSpec.moneyMult ?? 1.0);
       global.HighwayIncomeSystems?.onDriveTick?.(kmGained, state.speed, state.speedLimit, rawDt);
 
       world.chunks.forEach((ch) => {
@@ -15558,18 +15755,64 @@ const AchSystem = (() => {
           bridge?.playSfx('coin');
           spawnSparks(c.x, 1.0, c.z, 12, '#fde047', 6.5, 3.0);
           syncEconomyUI();
+          trySpawnRoadJackpot();
           c.z = -380 - Math.random() * 160;
           c.lane = Math.floor(Math.random() * 4);
           c.x = LANE_X[c.lane];
         } else if (c.z > 18) {
+          trySpawnRoadJackpot();
           c.z = -360 - Math.random() * 180;
           c.lane = Math.floor(Math.random() * 4);
           c.x = LANE_X[c.lane];
         }
       }
 
+      // 잭팟도 도로 코인과 같은 방식으로 이동하고 차량 충돌 시 획득합니다.
+      if (roadJackpot.active) {
+        roadJackpot.z += moveZ;
+        jackpotGroup.position.set(roadJackpot.x, 1.65 + Math.sin(elapsed * 4) * 0.22, roadJackpot.z);
+        jackpotCore.rotation.y += rawDt * 2.5;
+        jackpotRing.rotation.z += rawDt * 1.6;
+        if (Math.abs(roadJackpot.z) < 2.8 && Math.abs(roadJackpot.x - state.playerX) < 1.9) {
+          roadJackpot.active = false;
+          jackpotGroup.visible = false;
+          economy.addMoney(300000, true);
+          bridge?.addSessionCoins(50000);
+          bridge?.playSfx('coin');
+          spawnSparks(roadJackpot.x, 1.6, roadJackpot.z, 28, '#facc15', 8, 5);
+          syncEconomyUI();
+          showToast('🎰 도로 JACKPOT! 💵 +300,000원 · 🪙 +50,000코인', 5500);
+        } else if (roadJackpot.z > 18) {
+          roadJackpot.active = false;
+          jackpotGroup.visible = false;
+        }
+      }
       updateCinemaVfx(rawDt, moveZ, speedNorm, elapsed);
       CameraRigController.update(rawDt, speedNorm);
+      // 이동 거리 기준의 희귀 등장. 프레임마다 확률을 돌리지 않습니다.
+      rareTow.distance += moveZ;
+      if (rareTow.distance >= 3000) {
+        rareTow.distance -= 3000;
+        spawnRareTow();
+      }
+      if (rareTow.active) {
+        rareTow.z += moveZ * 0.72; // 다른 교통 차량처럼 전방에서 접근
+        towGroup.position.set(rareTow.x, 0, rareTow.z);
+        towProjected.set(rareTow.x, 1.9, rareTow.z).project(camera);
+        // 화면 중앙 부근에 실제 투영되었을 때 최초 1회 지급.
+        if (!rareTow.awarded && towProjected.z > -1 && towProjected.z < 1 &&
+            Math.abs(towProjected.x) < 0.85 && Math.abs(towProjected.y) < 0.85) {
+          rareTow.awarded = true;
+          economy.addMoney(1000000, true);
+          bridge?.addSessionCoins(25000);
+          syncEconomyUI();
+          showToast('🚨 희귀 프리미엄 견인차 발견! 💵 +1,000,000원 · 🪙 +25,000코인', 6500);
+        }
+        if (rareTow.z > 30) {
+          rareTow.active = false;
+          towGroup.visible = false;
+        }
+      }
 
       if (state.cameraMode === 'cockpit') {
         state.dashUpdateAccum += rawDt;
