@@ -11325,6 +11325,8 @@ const AchSystem = (() => {
         state.pausedByModal = true;
         economy.recordViolation();
         global.HighwayIncomeSystems?.onViolation?.();
+        window.HighwayAchievements?.event("violation");
+        window.HighwayDriveJournal?.event("violation");
         state.fineContext = { sourceType, actualSpeed, limitSpeed, locationName };
 
         const modal = document.getElementById('trafficFineModal');
@@ -11456,6 +11458,8 @@ const AchSystem = (() => {
 
         sound3d.playCrashBoom();
         global.HighwayIncomeSystems?.onCrash?.();
+        window.HighwayAchievements?.event("crash");
+        window.HighwayDriveJournal?.event("crash");
         if (bridge) {
           bridge.playSfx('crash');
           bridge.addAccident();
@@ -15660,6 +15664,8 @@ const AchSystem = (() => {
 
       economy.earnByDistance(kmGained, state.speed, CAR_EARNING_MULTIPLIERS.get(state.playerCarSpec.id) ?? state.playerCarSpec.moneyMult ?? 1.0);
       global.HighwayIncomeSystems?.onDriveTick?.(kmGained, state.speed, state.speedLimit, rawDt);
+      window.HighwayAchievements?.drive(kmGained);
+      window.HighwayDriveJournal?.drive(kmGained, state.speed);
 
       world.chunks.forEach((ch) => {
         ch.position.z += moveZ;
@@ -15777,6 +15783,8 @@ const AchSystem = (() => {
           roadJackpot.active = false;
           jackpotGroup.visible = false;
           economy.addMoney(300000, true);
+          window.HighwayAchievements?.event("jackpot");
+        window.HighwayDriveJournal?.event("jackpot");
           bridge?.addSessionCoins(50000);
           bridge?.playSfx('coin');
           spawnSparks(roadJackpot.x, 1.6, roadJackpot.z, 28, '#facc15', 8, 5);
@@ -15804,6 +15812,8 @@ const AchSystem = (() => {
             Math.abs(towProjected.x) < 0.85 && Math.abs(towProjected.y) < 0.85) {
           rareTow.awarded = true;
           economy.addMoney(1000000, true);
+          window.HighwayAchievements?.event("tow");
+        window.HighwayDriveJournal?.event("tow");
           bridge?.addSessionCoins(25000);
           syncEconomyUI();
           showToast('🚨 희귀 프리미엄 견인차 발견! 💵 +1,000,000원 · 🪙 +25,000코인', 6500);
@@ -17414,7 +17424,7 @@ const AchSystem = (() => {
 @media(max-width:600px){#xmasEventLauncher{top:auto;bottom:90px;right:8px}#xmasEventPanel{top:auto;bottom:145px;right:8px}}
 </style>
 <canvas id="xmasSnowCanvas" aria-hidden="true"></canvas>
-<div class="xmas-decor-strip" aria-hidden="true">🎄 ✨ 🎄 ❄️ 🎄 ✨ 🎄</div>
+<!-- 상단 크리스마스 장식 띠 제거 -->
 <button id="xmasEventLauncher" type="button">🎄 크리스마스 이벤트</button>
 <section id="xmasEventPanel" class="hidden" aria-label="크리스마스 이벤트">
   <div class="flex items-center justify-between gap-2"><div><div class="text-xs font-black tracking-widest text-amber-300">CHRISTMAS EVENT 2026</div><h2 class="text-lg font-black">🎅 크리스마스 특별 이벤트</h2></div><button id="xmasClosePanel" type="button" style="background:#374151">닫기 ✕</button></div>
@@ -17708,6 +17718,108 @@ document.getElementById('copyEmbeddedServer')?.addEventListener('click',async()=
  try {await navigator.clipboard.writeText(source.value);alert('서버 코드가 복사되었습니다. Node.js 서버에서 server.js로 저장해 사용하세요.');}
  catch(e){source.focus();source.select();alert('코드를 선택했습니다. 복사해서 server.js로 저장하세요.');}
 });
+</script>
+<style>
+#achOpen{position:fixed;right:14px;bottom:16px;z-index:2147482000;background:linear-gradient(120deg,#f59e0b,#facc15);color:#291900;border:2px solid #fff3b0;border-radius:22px;padding:10px 16px;font-weight:900;cursor:pointer;box-shadow:0 4px 22px #0008}
+#achPanel{display:none;position:fixed;inset:5% 3%;margin:auto;max-width:760px;max-height:86vh;overflow:auto;z-index:2147482001;color:#f8fafc;background:#101b30;border:2px solid #eab308;border-radius:18px;padding:18px;box-shadow:0 0 0 100vmax #0009;font-family:system-ui,sans-serif}
+#achPanel button{cursor:pointer;border:0;border-radius:8px;padding:7px 12px;background:#eab308;color:#1c1917;font-weight:800}
+#achGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:15px}
+.achTile{background:#1d2b43;border:1px solid #475569;border-radius:12px;padding:12px;font-size:13px}.achTile.done{border-color:#eab308;background:#342b20}.achTile small{display:block;color:#cbd5e1;margin:5px 0}.achTile button{margin-top:7px}
+#achToast{display:none;position:fixed;top:16%;left:50%;transform:translateX(-50%);background:#1e293b;border:2px solid gold;color:white;border-radius:14px;padding:16px;z-index:2147482002;font-weight:bold;text-align:center}
+</style>
+<button id="achOpen" type="button">🏆 업적 · 칭호</button>
+<section id="achPanel" role="dialog" aria-label="업적과 칭호" aria-modal="true"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><h2>🏆 업적 · 칭호 <span id="achCount"></span></h2><button id="achClose">✕ 닫기</button></div><div id="achCurrent">칭호: 없음</div><div id="achGrid"></div></section><div id="achToast" role="status"></div>
+<script>
+(()=>{'use strict';
+const specs=[
+['first','🚗 첫 출발','초보 운전자','첫 주행 시작','distance',0.001],['d10','🛣️ 도로 입문자','새내기 드라이버','누적 10km','distance',10],['d100','🚙 장거리 여행자','도로 여행자','누적 100km','distance',100],['d500','🚘 베테랑','베테랑 운전자','누적 500km','distance',500],['d1000','🌍 고속도로 마스터','고속도로 마스터','누적 1,000km','distance',1000],['d5000','🌏 대륙 횡단자','대륙의 여행자','누적 5,000km','distance',5000],['d10000','🌐 지구 정복자','도로의 전설','누적 10,000km','distance',10000],['d50000','👑 전설의 운전자','전설의 드라이버','누적 50,000km','distance',50000],
+['c2','🚘 첫 애마','자동차 애호가','차량 2대','cars',2],['c5','🏎️ 슈퍼카 수집가','자동차 수집가','차량 5대','cars',5],['c10','💎 럭셔리 컬렉터','럭셔리 드라이버','차량 10대','cars',10],['c15','💠 슈퍼카 부자','슈퍼카 재벌','차량 15대','cars',15],['c20','🏛️ 자동차 박물관','컬렉션 마스터','차량 20대','cars',20],['c27','👑 올 컬렉션','자동차 황제','차량 27대','cars',27],['sport','🏁 스포츠카 입문','스포츠 드라이버','스포츠카 1대 보유','sport',1],
+['cash1','💰 백만장자','백만장자','현금 100만원 보유','money',1000000],['cash10','💸 천만장자','천만장자','현금 1천만원 보유','money',10000000],['cash100','💵 억만장자','억만장자','현금 1억원 보유','money',100000000],['cash1000','🏦 재벌 회장','고속도로 재벌','현금 10억원 보유','money',1000000000],['coin100','💎 코인 부자','코인왕','코인 10만개 보유','coins',100000],
+['jack1','🍀 행운의 발견','행운아','잭팟 1회','jackpot',1],['jack5','🎰 잭팟 헌터','잭팟 사냥꾼','잭팟 5회','jackpot',5],['jack20','👑 잭팟 황제','행운의 황제','잭팟 20회','jackpot',20],['tow1','🚛 희귀차 목격','견인차 탐험가','견인차 1회 발견','tow',1],['tow10','🌟 전설의 목격자','희귀차 마스터','견인차 10회 발견','tow',10],
+['safe10','🟢 안전 운전자','모범 운전자','연속 무위반 10km','clean',10],['safe500','🏅 무위반 마스터','교통안전 마스터','연속 무위반 500km','clean',500],['safe1000','👮 경찰의 친구','모범 시민','연속 무위반 1,000km','clean',1000],['crash100','🛡️ 무사고 달인','안전왕','연속 무사고 100km','safe',100],['signal50','🚦 신호 준수왕','매너 드라이버','방향지시등 50회 사용','signals',50],
+['earned100','💵 첫 수익','돈 버는 운전자','주행 현금 10만원 누적','earned',100000],['dawn100','🌅 새벽 여행자','새벽의 질주자','새벽 주행 100km','dawn',100],['night500','🌙 야간 운전자','밤의 여행자','야간 주행 500km','night',500],['tunnel50','🏔️ 터널 탐험가','터널 마스터','터널 50회 통과','tunnels',50],['routes20','🇰🇷 전국 여행왕','전국 일주왕','서로 다른 노선 20개 주행','routes',20],['tehran','🇮🇷 국제 여행자','국제고속도로 마스터','서울→테헤란 노선 완주','tehran',1]
+];
+const key='highway_achievements_v1';let data;try{data=JSON.parse(localStorage.getItem(key))||{}}catch(e){data={}};data.stats=data.stats||{};data.done=data.done||{};data.equipped=data.equipped||'';
+const grid=document.getElementById('achGrid'), panel=document.getElementById('achPanel');let lastSave=0,toastTimer;
+function save(){try{localStorage.setItem(key,JSON.stringify(data))}catch(e){}}
+function val(k){return Number(data.stats[k]||0)}
+function notify(a){const el=document.getElementById('achToast');el.textContent='🏆 업적 달성! '+a[1]+' · 칭호 ['+a[2]+']';el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',3300)}
+function check(){let changed=false;for(const a of specs){if(!data.done[a[0]]&&val(a[4])>=a[5]){data.done[a[0]]=true;changed=true;notify(a)}}if(changed){save();render()}}
+function event(k){data.stats[k]=val(k)+1;if(k==='crash')data.stats.safe=0;if(k==='violation')data.stats.clean=0;save();check()}
+function drive(km){if(!(km>0&&km<5))return;for(const k of ['distance','clean','safe'])data.stats[k]=val(k)+km;const now=Date.now();if(now-lastSave>2500){lastSave=now;save();check()}}
+function sample(){const b=window.HighwayBridge,e=window.HighwayEconomyBridge;try{if(b?.getUnlockedCars){const cars=b.getUnlockedCars();data.stats.cars=Math.max(val('cars'),cars.length);data.stats.sport=cars.some(id=>/camaro|ferrari|lamborghini|mclaren|porsche|jesko|sport|super/i.test(id))?1:val('sport')}if(b?.getCoins)data.stats.coins=Math.max(val('coins'),Number(b.getCoins())||0);if(e?.getMoneyKRW)data.stats.money=Math.max(val('money'),Number(e.getMoneyKRW())||0)}catch(err){}check()}
+function render(){const count=specs.filter(a=>data.done[a[0]]).length;document.getElementById('achCount').textContent=`(${count}/${specs.length})`;document.getElementById('achCurrent').textContent='🎖️ 장착 칭호: '+(specs.find(a=>a[0]===data.equipped)?.[2]||'없음');grid.innerHTML='';for(const a of specs){const done=!!data.done[a[0]],v=val(a[4]);const tile=document.createElement('div');tile.className='achTile'+(done?' done':'');const heading=document.createElement('strong');heading.textContent=(done?'✅ ':'🔒 ')+a[1];tile.append(heading);const info=document.createElement('small');info.textContent=a[3]+' · '+(done?'달성':`${Math.min(v,a[5]).toFixed(a[5]<10000?1:0)} / ${a[5]}`);tile.append(info);const title=document.createElement('div');title.textContent='🎖️ '+a[2];tile.append(title);if(done){const btn=document.createElement('button');btn.textContent=data.equipped===a[0]?'장착 중':'칭호 장착';btn.disabled=data.equipped===a[0];btn.addEventListener('click',()=>{data.equipped=a[0];save();render()});tile.append(btn)}grid.append(tile)}}
+document.getElementById('achOpen').addEventListener('click',()=>{sample();render();panel.style.display='block'});document.getElementById('achClose').addEventListener('click',()=>panel.style.display='none');
+window.HighwayAchievements={event,drive,setStat:(k,v)=>{data.stats[k]=Math.max(val(k),Number(v)||0);save();check()},getTitle:()=>specs.find(a=>a[0]===data.equipped)?.[2]||''};
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.style.display==='block')panel.style.display='none';if(e.key.toLowerCase()==='z'||e.key.toLowerCase()==='c'){if(!e.repeat&&panel.style.display!=='block')event('signals')}});
+setInterval(sample,2500);render();
+})();
+</script>
+<style>
+#journalOpen{position:fixed;right:14px;bottom:70px;z-index:2147482000;background:#2563eb;color:white;border:1px solid #93c5fd;border-radius:20px;padding:10px 14px;font-weight:800;cursor:pointer}
+#journalPanel{display:none;position:fixed;inset:4% 3%;margin:auto;max-width:760px;max-height:90vh;overflow:auto;z-index:2147482003;background:#101b30;color:#f8fafc;border:2px solid #60a5fa;border-radius:18px;padding:18px;box-shadow:0 0 0 100vmax #000a;font-family:system-ui,sans-serif}
+#journalPanel button{cursor:pointer;border:1px solid #64748b;background:#253858;color:white;border-radius:9px;padding:7px 10px}
+#journalCalendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:14px 0}
+#journalCalendar button{min-height:62px;padding:5px 2px;font-size:13px}#journalCalendar button.jActive{border-color:#fbbf24;background:#294969}#journalCalendar button.jSelected{outline:2px solid #fbbf24}
+#journalCalendar .jWeek{text-align:center;color:#cbd5e1;font-size:12px}
+#journalDetail{background:#1e293b;border-radius:12px;padding:14px;line-height:1.8}
+</style>
+<button type="button" id="journalOpen">📅 주행 일지</button>
+<section id="journalPanel" role="dialog" aria-modal="true" aria-label="주행 일지 달력">
+<div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><h2>📅 주행 일지</h2><button id="journalClose">✕ 닫기</button></div>
+<p style="font-size:13px;color:#cbd5e1">주행 기록은 이 브라우저에 저장됩니다. 날짜를 눌러 확인하세요.</p>
+<div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><button id="journalPrev">◀</button><strong id="journalMonth"></strong><button id="journalNext">▶</button></div>
+<div id="journalCalendar"></div><div id="journalDetail"></div>
+</section>
+<script>
+(()=>{'use strict';
+const KEY='highway_drive_journal_v1';let history={};try{const obj=JSON.parse(localStorage.getItem(KEY)||'{}');if(obj&&typeof obj==='object'&&!Array.isArray(obj))history=obj}catch(e){}
+const now=new Date();let year=now.getFullYear(),month=now.getMonth(),selected='';let lastSaved=0;
+const pad=n=>String(n).padStart(2,'0');const dateKey=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const kinds={jackpot:'🎰 도로 잭팟 획득',tow:'🚛 희귀 견인차 발견',violation:'🚔 교통 위반',crash:'💥 충돌'};
+function record(){const key=dateKey(new Date());if(!history[key])history[key]={km:0,maxSpeed:0,jackpot:0,tow:0,violation:0,crash:0};return history[key]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(history))}catch(e){}}
+function drive(km,speed){if(!Number.isFinite(km)||km<=0||km>=5)return;const r=record();r.km+=km;r.maxSpeed=Math.max(r.maxSpeed,Number(speed)||0);const t=Date.now();if(t-lastSaved>3000){lastSaved=t;save();if(document.getElementById('journalPanel').style.display==='block')render()}}
+function event(k){if(!Object.prototype.hasOwnProperty.call(kinds,k))return;record()[k]++;save();if(document.getElementById('journalPanel').style.display==='block')render()}
+function render(){document.getElementById('journalMonth').textContent=`${year}년 ${month+1}월`;const cal=document.getElementById('journalCalendar');cal.replaceChildren();for(const day of ['일','월','화','수','목','금','토']){const w=document.createElement('div');w.className='jWeek';w.textContent=day;cal.append(w)}const start=new Date(year,month,1).getDay(),days=new Date(year,month+1,0).getDate();for(let i=0;i<start;i++)cal.append(document.createElement('div'));for(let n=1;n<=days;n++){const key=`${year}-${pad(month+1)}-${pad(n)}`,r=history[key],b=document.createElement('button');b.type='button';b.textContent=String(n);if(r){b.classList.add('jActive');const small=document.createElement('div');small.style.fontSize='10px';small.textContent=`🚗 ${Number(r.km||0).toFixed(1)}km`;b.append(small)}if(key===selected)b.classList.add('jSelected');b.onclick=()=>{selected=key;render()};cal.append(b)}const detail=document.getElementById('journalDetail'),r=history[selected];detail.replaceChildren();const h=document.createElement('strong');h.textContent=selected||'날짜를 선택하세요';detail.append(h);const lines=r?[`🛣️ 주행거리: ${Number(r.km||0).toFixed(2)} km`,`🚀 최고속도: ${Math.round(r.maxSpeed||0)} km/h`,...Object.keys(kinds).map(k=>`${kinds[k]}: ${r[k]||0}회`)]:['기록된 주행이 없습니다.'];for(const line of lines){const p=document.createElement('div');p.textContent=line;detail.append(p)}}
+const panel=document.getElementById('journalPanel');document.getElementById('journalOpen').onclick=()=>{const d=new Date();year=d.getFullYear();month=d.getMonth();selected=dateKey(d);render();panel.style.display='block'};document.getElementById('journalClose').onclick=()=>panel.style.display='none';
+function shift(n){const d=new Date(year,month+n,1);year=d.getFullYear();month=d.getMonth();selected=`${year}-${pad(month+1)}-01`;render()}
+document.getElementById('journalPrev').onclick=()=>shift(-1);document.getElementById('journalNext').onclick=()=>shift(1);
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&panel.style.display==='block')panel.style.display='none'});
+window.addEventListener('pagehide',save);window.HighwayDriveJournal={drive,event};
+})();
+</script>
+<style>
+#bgmOpen{position:fixed;left:14px;bottom:16px;z-index:2147482000;background:#6d28d9;color:white;border:1px solid #c4b5fd;border-radius:20px;padding:10px 15px;font-weight:800;cursor:pointer}
+#bgmPanel{display:none;position:fixed;left:12px;bottom:66px;z-index:2147482001;background:#111c31;color:white;border:1px solid #a78bfa;border-radius:16px;padding:15px;width:min(340px,calc(100vw - 24px));box-shadow:0 8px 25px #0009;font:14px system-ui,sans-serif}
+#bgmPanel button,#bgmPanel select{background:#273449;color:white;border:1px solid #64748b;border-radius:8px;padding:7px;cursor:pointer}
+#bgmPanel input[type=file]{max-width:100%;font-size:12px}#bgmPanel input[type=range]{width:100%}
+</style>
+<button id="bgmOpen" type="button">🎵 BGM</button>
+<section id="bgmPanel" aria-label="게임 배경음악 플레이어">
+<div style="display:flex;justify-content:space-between;align-items:center"><strong>🎧 고속도로 BGM</strong><button id="bgmClose" type="button">✕</button></div>
+
+<select id="bgmTrack" style="width:100%"><option value="0">1. Monody</option><option value="1">2. The Spectre</option><option value="2">3. Sky High</option></select>
+<div style="margin:10px 0"><label for="bgmFile">🎼 선택한 곡 파일 연결 (MP3/WAV/OGG)</label><input id="bgmFile" type="file" accept="audio/*"></div>
+<div id="bgmStatus" style="font-size:12px;color:#cbd5e1;margin-bottom:8px">음원 파일을 연결해 주세요.</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button id="bgmPrev">⏮ 이전</button><button id="bgmPlay">▶ 재생</button><button id="bgmNext">다음 ⏭</button></div>
+<div style="margin-top:12px"><label>🔊 볼륨 <input id="bgmVolume" type="range" min="0" max="100" value="35"></label></div>
+<label><input id="bgmLoop" type="checkbox" checked> 🔁 전체 곡 반복</label>
+</section>
+<script>
+(()=>{'use strict';
+const titles=['Monody','The Spectre','Sky High'],urls=[null,null,null];const audio=new Audio();window.__highwayBgmAudio?.pause?.();window.__highwayBgmAudio=audio;audio.volume=.35;audio.preload='none';let idx=0;
+const $=id=>document.getElementById(id),status=t=>$('bgmStatus').textContent=t;
+function choose(n,autoplay=false){idx=(n+3)%3;$('bgmTrack').value=String(idx);audio.pause();audio.removeAttribute('src');audio.load();$('bgmPlay').textContent='▶ 재생';if(urls[idx]){audio.src=urls[idx];status('🎶 '+titles[idx]+' 준비됨');if(autoplay)play()}else status('📂 '+titles[idx]+' 음원 파일을 연결해 주세요.')}
+function play(){if(!urls[idx]){status('먼저 이 곡의 음원 파일을 선택해 주세요.');return}if(!audio.src)audio.src=urls[idx];audio.play().then(()=>{$('bgmPlay').textContent='⏸ 일시정지'}).catch(()=>status('재생할 수 없는 파일이거나 브라우저에서 재생이 차단됐습니다.'))}
+$('bgmOpen').onclick=()=>{$('bgmPanel').style.display=$('bgmPanel').style.display==='block'?'none':'block'};$('bgmClose').onclick=()=>$('bgmPanel').style.display='none';
+$('bgmTrack').onchange=e=>choose(Number(e.target.value));$('bgmPlay').onclick=()=>{if(audio.paused)play();else{audio.pause();$('bgmPlay').textContent='▶ 재생'}};
+$('bgmPrev').onclick=()=>choose(idx+2,true);$('bgmNext').onclick=()=>choose(idx+1,true);
+$('bgmVolume').oninput=e=>audio.volume=Number(e.target.value)/100;
+$('bgmFile').onchange=e=>{const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('audio/')){status('오디오 파일만 선택할 수 있습니다.');return}if(urls[idx])URL.revokeObjectURL(urls[idx]);urls[idx]=URL.createObjectURL(file);choose(idx);status('✅ '+titles[idx]+' 연결 완료 · 재생 버튼을 누르세요');e.target.value=''};
+audio.onended=()=>{if($('bgmLoop').checked){for(let n=1;n<=3;n++){const next=(idx+n)%3;if(urls[next]){choose(next,true);return}}} $('bgmPlay').textContent='▶ 재생'};
+window.addEventListener('pagehide',()=>{audio.pause();if(window.__highwayBgmAudio===audio)window.__highwayBgmAudio=null;urls.forEach(u=>{if(u)URL.revokeObjectURL(u)})});
+})();
 </script>
 </body>
 </html>
