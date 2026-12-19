@@ -782,6 +782,83 @@ body.mode-2d #gameCanvas { opacity: 1 !important; pointer-events: auto !importan
   }
 </style>
 
+
+<!-- PREMIUM MENU VISUAL UPGRADE: existing game logic and ids preserved -->
+<style id="premium-menu-2026">
+/* Keep the main menu completely out of the scene after Start is clicked. */
+#startOverlay.hidden { display:none !important; visibility:hidden !important; pointer-events:none !important; }
+#startOverlay:not(.hidden) { visibility:visible; }
+/* 3D render surface stays visible when driving. */
+body:not(.mode-2d) #threeCanvas { display:block !important; visibility:visible; opacity:1 !important; }
+#startOverlay {
+  isolation:isolate;
+  overflow-y:auto;
+  overflow-x:hidden;
+  display:flex;
+  gap:20px;
+  justify-content:flex-start;
+  padding:clamp(16px,2.4vw,42px);
+  color:#f5f6fa;
+  background:radial-gradient(ellipse at 12% 3%,rgba(39,91,154,.25),transparent 47%),radial-gradient(ellipse at 85% 83%,rgba(171,113,38,.14),transparent 52%),linear-gradient(150deg,rgba(5,10,22,.96),rgba(10,17,31,.94) 52%,rgba(4,9,20,.98));
+  scrollbar-color:rgba(223,184,115,.35) transparent;
+}
+#startOverlay::before {
+  content:"";
+  position:fixed; inset:0; z-index:-1; pointer-events:none;
+  background:repeating-linear-gradient(110deg,transparent 0 115px,rgba(255,255,255,.012) 116px,transparent 118px),radial-gradient(circle at 50% 0,rgba(236,192,115,.08),transparent 45%);
+}
+#startOverlay::after {
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(90deg,rgba(255,255,255,.015) 1px,transparent 1px),linear-gradient(rgba(255,255,255,.015) 1px,transparent 1px);
+  background-size:68px 68px;mask-image:linear-gradient(to bottom,transparent 10%,#000 100%);
+}
+#startOverlay > * {width:100%;max-width:1580px;margin-left:auto;margin-right:auto;flex-shrink:0;}
+#startOverlay > div:first-child {padding:5px 0 20px;border-color:rgba(234,204,145,.22);}
+#startOverlay h1 {font-family:Orbitron,'Noto Sans KR',sans-serif;letter-spacing:-.035em;font-size:clamp(22px,2.5vw,42px);line-height:1.25;filter:drop-shadow(0 4px 22px rgba(211,170,101,.14));}
+#startOverlay .premium-hero {position:relative;display:flex;justify-content:space-between;align-items:end;gap:22px;overflow:hidden;padding:clamp(22px,3.4vw,48px);border:1px solid rgba(240,207,147,.34);border-radius:26px;min-height:215px;background:linear-gradient(90deg,rgba(5,12,26,.97),rgba(8,19,37,.9) 54%,rgba(17,45,67,.52)),radial-gradient(ellipse at 90% 30%,rgba(64,169,211,.24),transparent 60%);box-shadow:0 20px 60px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.12);}
+#startOverlay .premium-hero::before {content:"";position:absolute;right:-100px;bottom:-105px;width:570px;height:230px;border:3px solid rgba(81,183,221,.17);border-radius:50%;transform:rotate(-19deg);box-shadow:0 0 0 26px rgba(80,161,206,.045),0 0 0 65px rgba(255,255,255,.018);pointer-events:none}
+#startOverlay .premium-hero::after {content:"";position:absolute;left:0;bottom:0;width:100%;height:2px;background:linear-gradient(90deg,#e8c98f,transparent 75%)}
+#startOverlay .premium-eyebrow {font:800 11px Orbitron,'Noto Sans KR',sans-serif;letter-spacing:.25em;color:#e8c98f;}
+#startOverlay .premium-title {font-size:clamp(28px,4vw,59px);font-weight:900;letter-spacing:-.06em;line-height:1.2;margin:12px 0 10px;color:#fff;text-shadow:0 6px 24px rgba(0,0,0,.45)}
+#startOverlay .premium-title em {font-style:normal;color:#bde8fb}
+#startOverlay .premium-sub {font-size:clamp(12px,1.1vw,15px);color:#b9c8dc;line-height:1.8}
+#startOverlay .premium-facts {display:flex;flex-wrap:wrap;gap:9px;position:relative;z-index:1}
+#startOverlay .premium-facts span {padding:9px 12px;border-radius:11px;border:1px solid rgba(206,223,244,.2);background:rgba(8,19,37,.65);font-size:11px;font-weight:800;white-space:nowrap;color:#e5edf7}
+#startOverlay .premium-facts b {color:#efd49c;font-size:14px;margin-right:5px}
+#startOverlay > .grid {border-radius:24px;border:1px solid rgba(193,216,241,.15);background:linear-gradient(155deg,rgba(15,27,47,.82),rgba(5,13,28,.75));padding:clamp(14px,2vw,26px);box-shadow:0 22px 56px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.06);}
+#startOverlay #routeListContainer {gap:12px;}
+#startOverlay #routeListContainer > * {transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;}
+#startOverlay #routeListContainer > *:hover {transform:translateY(-2px);border-color:rgba(111,211,243,.65);box-shadow:0 12px 26px rgba(0,0,0,.27)}
+#startOverlay #dailyMissionPanel {border-radius:23px;background:linear-gradient(110deg,rgba(33,31,43,.92),rgba(10,22,40,.89));border-color:rgba(242,197,112,.26);padding:clamp(15px,1.8vw,24px);box-shadow:0 15px 35px rgba(0,0,0,.25)}
+#startOverlay button {transition:filter .18s ease,transform .18s ease,box-shadow .18s ease,border-color .18s ease;}
+#startOverlay button:focus-visible {outline:3px solid #a4e4ff;outline-offset:3px;}
+#startOverlay button:hover {filter:brightness(1.13);}
+#startOverlay #startBtn {position:relative;overflow:hidden;min-height:72px;background:linear-gradient(105deg,#b88e4b 0%,#efd49b 34%,#f2deb6 57%,#c99c56 100%);color:#101c2c;font-size:clamp(14px,1.35vw,20px);letter-spacing:.025em;border:1px solid rgba(255,235,191,.9);box-shadow:0 14px 34px rgba(188,137,60,.28),inset 0 2px rgba(255,255,255,.47);}
+#startOverlay #startBtn::after {content:"";position:absolute;top:0;left:-55%;height:100%;width:32%;transform:skewX(-26deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.36),transparent);transition:left .65s ease;pointer-events:none}
+#startOverlay #startBtn:hover::after {left:125%}
+#startOverlay #startBtn:hover {transform:translateY(-3px);box-shadow:0 19px 45px rgba(221,168,85,.34)}
+#startOverlay #startBtn:active {transform:scale(.99)}
+#startOverlay .route-dir-btn.active {background:linear-gradient(110deg,#1c7dba,#17698d)!important;color:#fff!important;box-shadow:0 3px 14px rgba(56,189,248,.2)}
+#startOverlay .premium-bottom {color:#9fb3cb;text-align:center;letter-spacing:.09em;font-size:10px;margin-top:-4px;}
+@media(min-width:1100px){#startOverlay .premium-hero {min-height:245px}}
+@media(max-width:760px){#startOverlay{gap:14px;padding:13px 12px 25px}#startOverlay .premium-hero{align-items:flex-start;flex-direction:column;min-height:205px;border-radius:20px}#startOverlay .premium-title{font-size:30px}#startOverlay .premium-facts span {font-size:10px;padding:7px 9px}#startOverlay> .grid{padding:12px;border-radius:17px}#startOverlay #startBtn{min-height:62px}#startOverlay > div:first-child{gap:11px}}
+@media(prefers-reduced-motion:reduce){#startOverlay *,#startOverlay *::after{transition:none!important;animation:none!important}}
+</style>
+
+<style id="save-system-ui-css">
+#saveManager {display:flex;flex-wrap:wrap;gap:9px;align-items:center;padding:12px 15px;border:1px solid rgba(99,220,175,.28);border-radius:16px;background:rgba(8,24,38,.83);font-size:12px;color:#e2e8f0;}
+#saveManager .save-head{margin-right:auto;min-width:180px;}#saveManager .save-head strong{color:#99f6e4;}#saveManager .save-head small{display:block;margin-top:3px;color:#aac1d6;font-size:10px;}
+#saveManager button,#saveManager label{cursor:pointer;border:1px solid rgba(116,213,243,.37);background:rgba(25,53,78,.86);padding:9px 12px;border-radius:11px;color:#e6f5ff;font-weight:800;font-size:11px;}
+#saveManager button:hover,#saveManager label:hover{background:rgba(39,91,128,.95)}
+#saveManager button:focus-visible,#saveManager label:focus-within{outline:2px solid #a4e4ff;outline-offset:2px}
+#saveManager input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+#saveManager [data-health=bad]{color:#fecaca}#saveManager [data-health=good]{color:#a7f3d0}
+</style>
+<style id="auto-player-id-styles">
+#autoPlayerIdCard{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;border:1px solid rgba(95,199,240,.32);border-radius:16px;background:linear-gradient(110deg,rgba(7,34,53,.9),rgba(13,21,37,.92));padding:13px 16px;color:#e8f4ff;}
+#autoPlayerIdCard .auto-player-caption{font-size:10px;font-weight:800;letter-spacing:.1em;color:#9ed9ed}#autoPlayerIdCard .auto-player-value{font-family:monospace;font-size:clamp(14px,2vw,19px);font-weight:900;letter-spacing:.06em;overflow-wrap:anywhere}#autoPlayerIdCard .auto-player-help{font-size:10px;color:#a7b7c9}
+#autoPlayerIdCard button{background:rgba(35,109,148,.4);border:1px solid rgba(100,195,235,.44);border-radius:10px;padding:9px 13px;font-weight:800;font-size:11px;color:#e5f6ff;cursor:pointer}#autoPlayerIdCard button:focus-visible{outline:3px solid #a4e4ff;outline-offset:2px}
+</style>
 </head>
 <body class="flex flex-col justify-between items-center p-2 md:p-4 select-none">
 
@@ -1198,6 +1275,19 @@ body.mode-2d #gameCanvas { opacity: 1 !important; pointer-events: auto !importan
         </div>
       </div>
 
+
+      <section class="premium-hero" aria-label="드라이빙 메인 메뉴 소개">
+        <div style="position:relative;z-index:1">
+          <div class="premium-eyebrow">THE ULTIMATE HIGHWAY EXPERIENCE / 2026 EDITION</div>
+          <div class="premium-title">도로 위의 자유,<br><em>당신의 드라이브.</em></div>
+          <p class="premium-sub">원하는 노선을 고르고, 차량을 준비하고, 새로운 고속도로 여행을 시작하세요.</p>
+        </div>
+        <div class="premium-facts" aria-label="게임 주요 콘텐츠">
+          <span><b>72</b> ROUTES</span>
+          <span><b>3D</b> HIGHWAY</span>
+          <span><b>21</b> VEHICLES</span>
+        </div>
+      </section>
       <div class="grid grid-cols-12 gap-4 py-2 items-start">
         <div class="col-span-12 flex flex-col gap-2">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1245,6 +1335,86 @@ body.mode-2d #gameCanvas { opacity: 1 !important; pointer-events: auto !importan
         </div>
       </div>
 
+<section id="autoPlayerIdCard" aria-label="내 플레이어 고유 ID">
+ <div><div class="auto-player-caption">PLAYER ID · 자동 발급 / 닉네임 불필요</div><div class="auto-player-value" id="autoPlayerIdValue">발급 확인 중…</div><div class="auto-player-help" style="margin-top:7px">🪙 코인 <strong id="playerIdCoins">확인 중</strong> &nbsp; · &nbsp; 💵 게임 현금 <strong id="playerIdCash">확인 중</strong></div><div class="auto-player-help" id="autoPlayerIdNote">현금과 코인을 이 플레이어 ID 화면에서 함께 확인할 수 있습니다. 실제 타인 지급은 서버 연결이 필요합니다.</div></div>
+ <button id="copyAutoPlayerIdBtn" type="button">ID 복사</button>
+</section>
+<section id="onlineGrantSection" style="border:1px solid #346c7a;background:#081c2c;padding:13px 16px;border-radius:15px;color:#e9f8ff;display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+<strong>🌐 온라인 지급</strong><span id="onlineGrantStatus" style="font-size:12px;color:#a5d6e3">서버 연결 확인 중…</span>
+<details style="width:100%;"><summary style="cursor:pointer;font-weight:bold;color:#f6d89c">👑 관리자 코인·현금 지급</summary>
+<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+<input id="grantAdminKey" type="password" placeholder="관리자 비밀키" autocomplete="off" style="color:#111;padding:8px;border-radius:8px;min-width:180px">
+<input id="grantTargetId" placeholder="대상 HW-XXXXXXXX-XXXXXXXX" style="color:#111;padding:8px;border-radius:8px;min-width:250px">
+<select id="grantCurrency" style="color:#111;padding:8px;border-radius:8px"><option value="coins">코인</option><option value="cash">게임 현금(원)</option></select>
+<input id="grantAmount" type="number" min="1" max="100000000" step="1" placeholder="지급 수량" style="color:#111;padding:8px;border-radius:8px;width:130px">
+<button id="grantSubmit" type="button" style="border-radius:9px;padding:9px 15px;background:#b88e4b;color:#0c1926;font-weight:900">지급하기</button></div>
+<p id="grantAdminResult" role="status" style="font-size:12px;margin-top:8px;color:#bde8fb">관리자 비밀키는 서버 환경변수에만 설정하세요.</p><details id="embeddedServerGuide" style="margin-top:12px;border:1px solid #6b7280;border-radius:12px;padding:12px;background:#0b1725;color:#e5e7eb;width:100%">
+<summary style="cursor:pointer;font-weight:800">🛠 서버 설정 · HTML에 포함된 서버 코드 확인</summary>
+<p style="font-size:12px;line-height:1.7;margin:8px 0">관리자 비밀키는 이 HTML 안에 넣지 않습니다. 서버 실행 환경의 ADMIN_KEY에 20자 이상으로 설정하세요. 여기 포함된 소스는 브라우저에서 실행되지 않습니다. 다른 플레이어에게 온라인 지급하려면 Node.js 호스팅이 반드시 필요합니다.</p>
+<button id="copyEmbeddedServer" type="button" style="background:#0e7490;padding:9px 12px;border-radius:9px;font-weight:800">서버 코드 복사</button>
+<textarea id="embeddedServerSource" readonly style="display:block;margin-top:8px;width:100%;height:140px;background:#0a101e;color:#cbd5e1;border:1px solid #475569;border-radius:8px;padding:8px;font-size:10px" aria-label="Node.js 서버 원본 코드">&#x27;use strict&#x27;;
+const http=require(&#x27;node:http&#x27;);
+const fs=require(&#x27;node:fs&#x27;);
+const path=require(&#x27;node:path&#x27;);
+const crypto=require(&#x27;node:crypto&#x27;);
+const PORT=Number(process.env.PORT||3000);
+const ADMIN_KEY=process.env.ADMIN_KEY||&#x27;&#x27;;
+if(ADMIN_KEY.length&lt;20){console.error(&#x27;ADMIN_KEY must be at least 20 characters&#x27;);process.exit(1);}
+const DATA=path.join(__dirname,&#x27;game-grants.json&#x27;);
+const HTML=path.join(__dirname,&#x27;index.html&#x27;);
+let state={players:{},grants:[],seq:0};
+if(fs.existsSync(DATA))state=JSON.parse(fs.readFileSync(DATA,&#x27;utf8&#x27;));
+function save(){const tmp=DATA+&#x27;.tmp&#x27;;fs.writeFileSync(tmp,JSON.stringify(state,null,2),{mode:0o600});fs.renameSync(tmp,DATA);}
+function json(res,code,obj){res.writeHead(code,{&#x27;content-type&#x27;:&#x27;application/json; charset=utf-8&#x27;,&#x27;cache-control&#x27;:&#x27;no-store&#x27;,&#x27;x-content-type-options&#x27;:&#x27;nosniff&#x27;});res.end(JSON.stringify(obj));}
+function hash(s){return crypto.createHash(&#x27;sha256&#x27;).update(s).digest(&#x27;hex&#x27;);}
+function eq(a,b){const x=Buffer.from(a||&#x27;&#x27;),y=Buffer.from(b||&#x27;&#x27;);return x.length===y.length&amp;&amp;crypto.timingSafeEqual(x,y);}
+function playerAuth(b){const p=state.players[b.playerId];return p&amp;&amp;typeof b.secret===&#x27;string&#x27;&amp;&amp;eq(p.hash,hash(b.secret));}
+async function read(req){let s=&#x27;&#x27;;for await(const part of req){s+=part;if(s.length&gt;10000)throw Error(&#x27;too large&#x27;);}return JSON.parse(s||&#x27;{}&#x27;);}
+const idPattern=/^HW-[A-F0-9]{8}-[A-F0-9]{8}$/;
+http.createServer(async(req,res)=&gt;{
+ try{
+  const url=new URL(req.url,&#x27;http://localhost&#x27;);
+  if(req.method===&#x27;GET&#x27;&amp;&amp;(url.pathname===&#x27;/&#x27;||url.pathname===&#x27;/index.html&#x27;)){
+   res.writeHead(200,{&#x27;content-type&#x27;:&#x27;text/html; charset=utf-8&#x27;,&#x27;cache-control&#x27;:&#x27;no-cache&#x27;});res.end(fs.readFileSync(HTML));return;
+  }
+  if(req.method!==&#x27;POST&#x27;||!url.pathname.startsWith(&#x27;/api/&#x27;))return json(res,404,{error:&#x27;not found&#x27;});
+  const b=await read(req);
+  if(url.pathname===&#x27;/api/register&#x27;){
+   if(!idPattern.test(b.playerId)||typeof b.secret!==&#x27;string&#x27;||!/^[a-f0-9]{64}$/.test(b.secret))return json(res,400,{error:&#x27;invalid ID or secret&#x27;});
+   const old=state.players[b.playerId];
+   if(old&amp;&amp;!playerAuth(b))return json(res,409,{error:&#x27;ID already registered with another browser. Restore the original browser data.&#x27;});
+   if(!old){state.players[b.playerId]={hash:hash(b.secret),createdAt:new Date().toISOString()};save();}
+   return json(res,200,{ok:true});
+  }
+  if(url.pathname===&#x27;/api/grant&#x27;){
+   if(!eq(ADMIN_KEY,req.headers[&#x27;x-admin-key&#x27;]||&#x27;&#x27;))return json(res,403,{error:&#x27;administrator key invalid&#x27;});
+   if(!idPattern.test(b.playerId)||!state.players[b.playerId])return json(res,404,{error:&#x27;player not registered online&#x27;});
+   if(![&#x27;coins&#x27;,&#x27;cash&#x27;].includes(b.currency)||!Number.isSafeInteger(b.amount)||b.amount&lt;1||b.amount&gt;100000000)return json(res,400,{error:&#x27;invalid currency or amount (1..100000000)&#x27;});
+   const grant={id:crypto.randomUUID(),playerId:b.playerId,currency:b.currency,amount:b.amount,at:new Date().toISOString(),ack:false};
+   state.grants.push(grant);save();return json(res,200,{ok:true,grantId:grant.id});
+  }
+  if(url.pathname===&#x27;/api/pending&#x27;){
+   if(!playerAuth(b))return json(res,403,{error:&#x27;player verification failed&#x27;});
+   return json(res,200,{grants:state.grants.filter(g=&gt;g.playerId===b.playerId&amp;&amp;!g.ack).map(({id,currency,amount})=&gt;({id,currency,amount}))});
+  }
+  if(url.pathname===&#x27;/api/ack&#x27;){
+   if(!playerAuth(b))return json(res,403,{error:&#x27;player verification failed&#x27;});
+   const g=state.grants.find(x=&gt;x.id===b.grantId&amp;&amp;x.playerId===b.playerId);
+   if(!g)return json(res,404,{error:&#x27;grant not found&#x27;});
+   if(!g.ack){g.ack=true;g.ackAt=new Date().toISOString();save();}
+   return json(res,200,{ok:true});
+  }
+  return json(res,404,{error:&#x27;not found&#x27;});
+ }catch(e){console.error(e);json(res,400,{error:&#x27;request failed&#x27;});}
+}).listen(PORT,()=&gt;console.log(`Game grant server started on port ${PORT}`));
+</textarea>
+</details></details></section>
+<section id="saveManager" aria-label="게임 저장 관리">
+  <div class="save-head"><strong>💾 게임 저장 관리</strong><small id="saveStatus" role="status">저장 상태를 확인하는 중…</small></div>
+  <button type="button" id="saveNowBtn">지금 저장</button>
+  <button type="button" id="exportSaveBtn">백업 파일 내보내기</button>
+  <label for="importSaveFile">백업 불러오기 <input type="file" id="importSaveFile" accept=".json,application/json"></label>
+</section>
       <section id="dailyMissionPanel" class="bg-slate-900/90 border border-amber-500/40 rounded-2xl p-3 shadow-lg">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <div>
@@ -3618,6 +3788,11 @@ function startGame() {
   }
 }
 
+// Ensure this primary PLAY button actually opens the 3D highway view,
+// even when an earlier session had saved the optional 2D view mode.
+startBtn.addEventListener('click', () => {
+  if (typeof applyHighwayViewMode === 'function') applyHighwayViewMode('3d');
+}, { capture: true });
 startBtn.addEventListener('click', startGame);
 restartBtn.addEventListener('click', (event) => {
   event.preventDefault();
@@ -16642,7 +16817,7 @@ const AchSystem = (() => {
       <div>
         <div class="text-[10px] tracking-[0.26em] text-amber-300 font-black">DAILY LUCKY WHEEL · 1 SPIN PER DAY</div>
         <h2 class="text-xl font-black text-white">🎰 데일리 럭키 룰렛 (하루 1회)</h2>
-        <p class="text-xs text-slate-400 mt-0.5">매일 자정에 1회 무료 기회 초기화! 최대 100만원 + 300코인 잭팟에 도전하세요.</p>
+        <p class="text-xs text-slate-400 mt-0.5">매일 자정에 1회 무료 기회 초기화! 최대 300만원 + 1,500코인 잭팟에 도전하세요.</p>
       </div>
       <button id="closeRouletteModalBtn" type="button" class="rounded-lg bg-slate-800 hover:bg-slate-700 px-3 py-2 text-sm font-bold text-white cursor-pointer">닫기</button>
     </div>
@@ -16681,14 +16856,19 @@ const AchSystem = (() => {
   const STORAGE_KEY = 'highway_daily_roulette_v1';
 
   const SEGMENTS = [
-    { label: '5만원',        full: '💵 현금 50,000원',               weight: 24, color: '#1e3a5f', krw: 50000,   coins: 0,   fuel: 0 },
-    { label: '80코인',       full: '🪙 80 코인',                     weight: 20, color: '#312e81', krw: 0,       coins: 80,  fuel: 0 },
-    { label: '15만원',       full: '💵 현금 150,000원',              weight: 16, color: '#065f46', krw: 150000,  coins: 0,   fuel: 0 },
-    { label: '200코인',      full: '🪙 200 코인',                    weight: 14, color: '#7c2d12', krw: 0,       coins: 200, fuel: 0 },
-    { label: '연료+10만',    full: '⛽ 연료통 +2개 & 100,000원',     weight: 10, color: '#0f766e', krw: 100000,  coins: 0,   fuel: 2 },
-    { label: '35만원',       full: '💎 현금 350,000원',              weight: 8,  color: '#4c1d95', krw: 350000,  coins: 0,   fuel: 0 },
-    { label: '500코인',      full: '🪙 대박 500 코인',               weight: 5,  color: '#9f1239', krw: 0,       coins: 500, fuel: 0 },
-    { label: '👑 잭팟!',     full: '👑 JACKPOT 1,000,000원 + 300코인', weight: 3, color: '#b45309', krw: 1000000, coins: 300, fuel: 0 }
+    { label: '5만원',       full: '💵 현금 50,000원',                  weight: 12, color: '#1e3a5f', krw: 50000,    coins: 0,    fuel: 0 },
+    { label: '150코인',     full: '🪙 150 코인',                       weight: 12, color: '#312e81', krw: 0,         coins: 150,  fuel: 0 },
+    { label: '30만원',      full: '💵 현금 300,000원',                 weight: 12, color: '#065f46', krw: 300000,   coins: 0,    fuel: 0 },
+    { label: '300코인',     full: '🪙 300 코인',                       weight: 11, color: '#7c2d12', krw: 0,         coins: 300,  fuel: 0 },
+    { label: '연료+20만',   full: '⛽ 연료통 +3개 & 200,000원',        weight: 10, color: '#0f766e', krw: 200000,   coins: 0,    fuel: 3 },
+    { label: '50만원',      full: '💎 현금 500,000원',                 weight: 10, color: '#4c1d95', krw: 500000,   coins: 0,    fuel: 0 },
+    { label: '700코인',     full: '🪙 행운의 700 코인',                weight: 8,  color: '#9f1239', krw: 0,         coins: 700,  fuel: 0 },
+    { label: '80만원',      full: '💰 현금 800,000원',                 weight: 7,  color: '#155e75', krw: 800000,   coins: 0,    fuel: 0 },
+    { label: '1000코인',    full: '✨ 프리미엄 1,000 코인',            weight: 5,  color: '#6b21a8', krw: 0,         coins: 1000, fuel: 0 },
+    { label: '150만원',     full: '💎 현금 1,500,000원',               weight: 4,  color: '#854d0e', krw: 1500000,  coins: 0,    fuel: 0 },
+    { label: '연료+50만',   full: '⛽ 연료통 +5개 & 500,000원',        weight: 4,  color: '#0f766e', krw: 500000,   coins: 0,    fuel: 5 },
+    { label: '2500코인',    full: '👑 초대박 2,500 코인',              weight: 3,  color: '#be123c', krw: 0,         coins: 2500, fuel: 0 },
+    { label: '👑 잭팟!',    full: '👑 JACKPOT 3,000,000원 + 1,500코인', weight: 2, color: '#b45309', krw: 3000000, coins: 1500, fuel: 0 }
   ];
 
   let currentAngle = 0;
@@ -16752,7 +16932,7 @@ const AchSystem = (() => {
     g.strokeStyle = '#f5d08a';
     g.stroke();
 
-    // 8개 세그먼트
+    // 보상 개수에 맞춰 세그먼트 자동 렌더링
     for (let i = 0; i < n; i++) {
       const start = angleRad + i * arc;
       const end = start + arc;
@@ -16772,7 +16952,7 @@ const AchSystem = (() => {
       g.textAlign = 'right';
       g.textBaseline = 'middle';
       g.fillStyle = i === n - 1 ? '#fef08a' : '#f8fafc';
-      g.font = '900 15px "Noto Sans KR", sans-serif';
+      g.font = `900 ${n >= 12 ? 11 : n >= 10 ? 12 : 15}px "Noto Sans KR", sans-serif`;
       g.fillText(SEGMENTS[i].label, r - 14, 0);
       g.restore();
     }
@@ -17057,5 +17237,234 @@ const AchSystem = (() => {
 })();
 </script>
 
+<script id="highway-reliable-save-system">
+(() => {
+  'use strict';
+  // Local storage is origin/browser-profile scoped. Exported files are portable between origins.
+  const status = document.getElementById('saveStatus');
+  const importInput = document.getElementById('importSaveFile');
+  const prefix = /^(highway_|ach_)/;
+  const metaKey = 'highway_save_status_v2';
+  let lastError = '';
+  let importing = false;
+  function show(msg, good = true) {
+    if (status) { status.textContent = msg; status.dataset.health = good ? 'good' : 'bad'; }
+  }
+  function probe() {
+    try {
+      const k = 'highway_storage_probe_v2';
+      const v = String(Date.now());
+      localStorage.setItem(k,v);
+      if (localStorage.getItem(k) !== v) throw Error('storage read-back failed');
+      localStorage.removeItem(k);
+      return true;
+    } catch(e) { lastError = e.message || String(e); return false; }
+  }
+  function persistNow() {
+    if(importing) return false;
+    if (!probe()) { show('자동 저장 불가: 브라우저 저장소 차단됨. 백업 파일로 저장하세요.',false); return false; }
+    try {
+      if(typeof saveUserData === 'function') saveUserData();
+      if(typeof saveProfile === 'function') saveProfile();
+      if(typeof saveDailyMissionState === 'function') saveDailyMissionState();
+      const time = new Date().toISOString();
+      localStorage.setItem(metaKey, time);
+      if(localStorage.getItem(metaKey) !== time) throw Error('verification failed');
+      show('저장 확인됨 · '+new Date().toLocaleTimeString('ko-KR'));
+      return true;
+    } catch(e) {
+      lastError = e.message||String(e);
+      show('저장 실패 · 백업 파일 내보내기를 이용하세요.',false);
+      return false;
+    }
+  }
+  function collect() {
+    const data={};
+    try {
+      for(let i=0;i<localStorage.length;i++) {
+        const key=localStorage.key(i);
+        if(key && prefix.test(key) && key!=='highway_storage_probe_v2') data[key]=localStorage.getItem(key);
+      }
+    } catch(e) {lastError=e.message||String(e);throw e;}
+    return data;
+  }
+  function exportSave() {
+    // Force volatile game state out to localStorage before exporting.
+    persistNow();
+    let data;
+    try {data=collect();} catch(e) {show('백업 실패: 저장 데이터를 읽을 수 없습니다.',false);return;}
+    if(!Object.keys(data).length) {show('백업할 저장 데이터가 없습니다.',false);return;}
+    const payload={format:'highway-save-v2', exportedAt:new Date().toISOString(), entries:data};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob), link=document.createElement('a');
+    link.href=url;
+    link.download='highway-save-'+new Date().toISOString().slice(0,10)+'.json';
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),3000);
+    show('백업 파일을 생성했습니다 · 파일을 안전한 곳에 보관하세요.');
+  }
+  async function importSave(file) {
+    try {
+      if(!file || file.size>2000000) throw Error('백업 파일이 없거나 너무 큽니다.');
+      const payload=JSON.parse(await file.text());
+      if(payload?.format!=='highway-save-v2'||!payload.entries||typeof payload.entries!=='object'||Array.isArray(payload.entries)) throw Error('이 게임의 백업 JSON 파일이 아닙니다.');
+      const entries=Object.entries(payload.entries).filter(([k,v])=>prefix.test(k)&&typeof v==='string');
+      if(!entries.length||entries.length>300) throw Error('유효한 저장 항목이 없습니다.');
+      if(!probe()) throw Error('브라우저 저장이 차단되었습니다.');
+      if(!confirm(`백업 ${entries.length}개 항목을 불러올까요? 현재 진행 데이터에서 같은 이름의 항목은 덮어씁니다.`)) return;
+      // Preserve current storage as a rollback snapshot in the current origin.
+      const rollback=collect();
+      importing = true;
+      try {for(const [k,v] of entries)localStorage.setItem(k,v);}
+      catch(e){for(const [k,v] of Object.entries(rollback))try{localStorage.setItem(k,v);}catch(_){ } throw e;}
+      show('불러오기 완료 · 게임을 다시 시작합니다.');
+      location.reload();
+    } catch(e){importing=false;lastError=e.message||String(e);show('불러오기 실패 · '+lastError,false);}
+    finally{if(importInput)importInput.value='';}
+  }
+  document.getElementById('saveNowBtn')?.addEventListener('click',persistNow);
+  document.getElementById('exportSaveBtn')?.addEventListener('click',exportSave);
+  importInput?.addEventListener('change',()=>importSave(importInput.files?.[0]));
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')persistNow();});
+  window.addEventListener('pagehide',persistNow);
+  // Periodic checkpoint for unexpected closure; this does not create new default progress on load.
+  setInterval(persistNow,30000);
+  if(probe()) {
+    const last=localStorage.getItem(metaKey);
+    show(last?'저장소 정상 · 마지막 확인 '+new Date(last).toLocaleString('ko-KR'):'저장소 정상 · 진행 내용 변경 시 저장');
+  } else show('저장소 접근 불가 · 백업을 확인하세요.',false);
+})();
+</script>
+
+<script id="auto-player-id-script">
+(() => {
+  'use strict';
+  // Display-friendly local identifier only. Online wallet transfers require a verified server identity.
+  const KEY='highway_player_id_v1';
+  const el=document.getElementById('autoPlayerIdValue');
+  const note=document.getElementById('autoPlayerIdNote');
+  const button=document.getElementById('copyAutoPlayerIdBtn');
+  const valid=id=>/^HW-[A-F0-9]{8}-[A-F0-9]{8}$/.test(id);
+  function makeId() {
+    if(!globalThis.crypto?.getRandomValues) throw Error('보안 난수 생성 기능을 사용할 수 없습니다.');
+    const bytes=new Uint8Array(8);crypto.getRandomValues(bytes);
+    const hex=Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('').toUpperCase();
+    return 'HW-'+hex.slice(0,8)+'-'+hex.slice(8);
+  }
+  let id='';
+  try {
+    id=localStorage.getItem(KEY)||'';
+    if(!valid(id)) {
+      id=makeId(); localStorage.setItem(KEY,id);
+      if(localStorage.getItem(KEY)!==id) throw Error('저장 확인 실패');
+    }
+  } catch(e) {
+    // Never pretend an ephemeral ID is a persistent ID.
+    console.warn('[Player ID]',e);
+    id='';
+  }
+  if(el) el.textContent=id||'ID 저장 불가';
+  if(!id) {if(note) note.textContent='브라우저 저장이 차단되어 ID를 발급하지 못했습니다. 일반 탭에서 다시 열어주세요.';if(button)button.disabled=true;}
+  const cashEl=document.getElementById('playerIdCash');
+  const coinEl=document.getElementById('playerIdCoins');
+  const moneyKey='highway_money_krw_v1', coinsKey='highway_coins_pc';
+  const format=n=>Math.floor(n).toLocaleString('ko-KR');
+  function readBalance(key) {
+    try { const raw=localStorage.getItem(key); if(raw===null) return null;
+      const n=Number(raw); return Number.isSafeInteger(n)&&n>=0?n:null;
+    } catch(e){return null;}
+  }
+  function refreshBalances() {
+    const cash=readBalance(moneyKey),coins=readBalance(coinsKey);
+    if(cashEl)cashEl.textContent=cash===null?'저장 정보 없음':format(cash)+'원';
+    if(coinEl)coinEl.textContent=coins===null?'저장 정보 없음':format(coins)+'코인';
+    // Record a player-ID association locally without modifying the game's balance ledger.
+    if(id && cash!==null && coins!==null) {
+      try {localStorage.setItem('highway_player_wallet_v1',JSON.stringify({playerId:id,cashKRW:cash,coins,updatedAt:new Date().toISOString()}));} catch(e){}
+    }
+  }
+  window.HighwayPlayerIdentity={getLocalId:()=>id||null, getLocalBalances:()=>({cashKRW:readBalance(moneyKey),coins:readBalance(coinsKey)})};
+  refreshBalances();
+  setInterval(refreshBalances,2000);
+  window.addEventListener('storage',refreshBalances);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshBalances();});
+  button?.addEventListener('click',async()=>{
+    if(!id)return;
+    try {await navigator.clipboard.writeText(id);button.textContent='복사 완료!';}
+    catch(e){window.prompt('아래 ID를 복사하세요.',id);}
+    setTimeout(()=>{button.textContent='ID 복사';},1800);
+  });
+})();
+</script>
+<script id="online-grants-client">
+(() => {
+'use strict';
+const KEY='highway_online_grant_secret_v1',DONE='highway_online_grant_applied_v1';
+const id=window.HighwayPlayerIdentity?.getLocalId?.();
+const status=document.getElementById('onlineGrantStatus');
+const show=t=>{if(status)status.textContent=t;};
+if(!id){show('자동 ID를 먼저 발급해야 합니다.');return;}
+const api=async(route,payload,adminKey)=>{
+ const headers={'content-type':'application/json'};
+ if(adminKey)headers['x-admin-key']=adminKey;
+ const resp=await fetch('/api/'+route,{method:'POST',headers,body:JSON.stringify(payload)});
+ const data=await resp.json();if(!resp.ok)throw Error(data.error||'서버 오류');return data;
+};
+const makeSecret=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
+let secret;try{secret=localStorage.getItem(KEY);if(!secret){secret=makeSecret();localStorage.setItem(KEY,secret);}}catch(e){show('브라우저 보안 저장소에 접근할 수 없습니다.');return;}
+const player={playerId:id,secret};
+async function check(){try{await api('register',player);show('온라인 연결됨 · 지급 대기');return true;}catch(e){show('온라인 미연결 · '+e.message);return false;}}
+function doneIds(){try{return JSON.parse(localStorage.getItem(DONE)||'[]');}catch{return [];}}
+let collecting=false;
+async function collect(){
+ if(collecting)return;
+ collecting=true;
+ try{
+ if(!await check())return;
+  const {grants}=await api('pending',player);
+  for(const g of grants){
+   let done=doneIds();
+   if(!done.includes(g.id)){
+    if(g.currency==='coins'){
+      const saved=Number(localStorage.getItem('highway_coins_pc')||'0');
+      if(typeof totalCoins==='undefined'||!Number.isSafeInteger(saved)||saved<0||!Number.isSafeInteger(totalCoins))throw Error('코인 저장 상태를 확인할 수 없습니다.');
+      totalCoins+=g.amount;if(!Number.isSafeInteger(totalCoins))throw Error('코인 한도 초과');
+      if(typeof saveUserData!=='function')throw Error('코인 저장 함수 없음');
+      saveUserData();
+    }else if(g.currency==='cash'){
+      if(!window.HighwayEconomyBridge?.addMoneyKRW)throw Error('3D 현금 시스템 준비 중');
+      window.HighwayEconomyBridge.addMoneyKRW(g.amount,false);
+    }else continue;
+    done.push(g.id);localStorage.setItem(DONE,JSON.stringify(done.slice(-1500)));
+    show('지급 완료 · '+g.amount.toLocaleString('ko-KR')+(g.currency==='coins'?'코인':'원'));
+   }
+   await api('ack',{...player,grantId:g.id});
+  }
+ }catch(e){show('지급 처리 확인 필요 · '+e.message);}
+ finally{collecting=false;}
+}
+// No admin credentials are saved in browser storage.
+document.getElementById('grantSubmit')?.addEventListener('click',async()=>{
+ const key=document.getElementById('grantAdminKey').value;
+ const target=document.getElementById('grantTargetId').value.trim().toUpperCase();
+ const currency=document.getElementById('grantCurrency').value;
+ const amount=Number(document.getElementById('grantAmount').value);
+ const output=document.getElementById('grantAdminResult');
+ if(!/^HW-[A-F0-9]{8}-[A-F0-9]{8}$/.test(target)||!Number.isSafeInteger(amount)||amount<1||amount>100000000){output.textContent='대상 ID와 1~100,000,000 사이의 지급 수량을 확인하세요.';return;}
+ if(!confirm(`${target} 님에게 ${amount.toLocaleString('ko-KR')}${currency==='cash'?'원':'코인'}을 지급할까요?`))return;
+ try{await api('grant',{playerId:target,currency,amount},key);output.textContent='서버 지급 등록 완료. 대상자가 연결하면 수령합니다.';document.getElementById('grantAdminKey').value='';if(target===id)collect();}
+ catch(e){output.textContent='지급 실패: '+e.message;}
+});
+check().then(ok=>{if(ok)collect();});
+setInterval(collect,12000);
+})();
+</script>
+<script id="copy-included-server-code">
+document.getElementById('copyEmbeddedServer')?.addEventListener('click',async()=>{
+ const source=document.getElementById('embeddedServerSource');
+ try {await navigator.clipboard.writeText(source.value);alert('서버 코드가 복사되었습니다. Node.js 서버에서 server.js로 저장해 사용하세요.');}
+ catch(e){source.focus();source.select();alert('코드를 선택했습니다. 복사해서 server.js로 저장하세요.');}
+});
+</script>
 </body>
 </html>
